@@ -1,0 +1,43 @@
+# 操作系统与编辑器
+.DS_Store
+._*
+Thumbs.db
+Desktop.ini
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.claude/settings.local.json
+
+# 本地环境变量与凭据
+.env
+.env.*
+!.env.example
+!.env.*.example
+.envrc.local
+credentials.json
+*.pem
+*.key
+*.p12
+*.pfx
+*-keypair.json
+id.json
+
+# Node.js 依赖、构建产物与测试报告
+node_modules/
+dist/
+coverage/
+.nyc_output/
+.npm/
+.pnpm-store/
+*.tsbuildinfo
+*.log
+
+# Foundry、Rust 与 Anchor 生成的文件
+out/
+cache/
+broadcast/
+target/
+.anchor/
+test-ledger/

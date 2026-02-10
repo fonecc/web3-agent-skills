@@ -1,0 +1,19 @@
+{
+  "name": "web3-agent-skills",
+  "owner": {
+    "name": "<GITHUB_USERNAME>"
+  },
+  "metadata": {
+    "description": "Open Agent Skills for Web3 development.",
+    "version": "1.0.0"
+  },
+  "plugins": [
+    {
+      "name": "web3-agent-skills",
+      "source": "./",
+      "description": "Agent Skills for Solidity security reviews, EVM-to-Anchor migrations, and Foundry testing.",
+      "version": "1.0.0",
+      "license": "MIT"
+    }
+  ]
+}

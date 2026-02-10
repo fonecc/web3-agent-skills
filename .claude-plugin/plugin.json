@@ -1,0 +1,14 @@
+{
+  "name": "web3-agent-skills",
+  "version": "1.0.0",
+  "description": "Agent Skills for Solidity security reviews, EVM-to-Anchor migrations, and Foundry testing.",
+  "author": {
+    "name": "<GITHUB_USERNAME>"
+  },
+  "license": "MIT",
+  "skills": [
+    "./skills/solidity-security-guard",
+    "./skills/evm-to-anchor-migrator",
+    "./skills/foundry-test-patterns"
+  ]
+}
