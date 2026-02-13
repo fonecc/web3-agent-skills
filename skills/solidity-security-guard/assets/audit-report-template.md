@@ -1,0 +1,49 @@
+# Solidity Security Review
+
+## Executive Summary
+
+- **Scope and revision** — [repository-relative paths, revision or diff, and review mode]
+- **Deployment context** — [chain or L2, fork evidence, solc version, evmVersion, and dependency pins]
+- **Contracts and assets** — [entry points, proxy pattern, trusted integrations, and material balances]
+- **Disposition** — [Block / Conditional / Pass for reviewed scope, with the evidence for the decision]
+- **Coverage limits** — [missing source, unverifiable assumptions, and checks left open]
+
+## Findings Summary Table
+
+| ID | Severity | Title | Location | Status |
+| --- | --- | --- | --- | --- |
+| [S-01] | [Critical / High / Medium / Low / Informational] | [Failed control] | [path/to/Contract.sol:Lx–Ly] | [Open / Fixed / Unverified] |
+
+If the review confirms no findings, state that outcome and report the checks and limitations.
+
+## Detailed Findings
+
+### [Severity] [S-01] — [Specific failed control]
+
+- **Source and scope** — [exact path and line range, contract and function, revision, and affected version or chain]
+- **Evidence and invariant** — [qualified source fact and the property that should hold]
+- **Failure path and impact** — [exposed trust boundary, missing check, invalid state, and effect on assets or users]
+- **Preconditions and confidence** — [relevant privileges, dependencies, assumptions, impact rationale, and confidence]
+- **Defensive verification** — [local synthetic fixture, expected rejection or postcondition, and observed result]
+- **Minimal remediation** — [smallest Solidity 0.8.24+ patch or diff, with imports, configuration, and migration steps if required]
+- **Residual risk** — [open evidence and remaining limitations]
+
+Repeat this section per confirmed finding.
+
+## Open Verification Items
+
+| Item | Required evidence | Release consequence |
+| --- | --- | --- |
+| [Unverified assumption] | [specific source, config, test, or build artifact] | [effect on readiness] |
+
+## Verification Results
+
+| Command or check | Target and inputs | Result |
+| --- | --- | --- |
+| [exact command or inspection] | [compiler, fork, dependency version, or fixture] | [Passed / Failed / Unverified and evidence] |
+
+## Gas & Code Quality Notes
+
+| Location | Observation | Evidence |
+| --- | --- | --- |
+| [path/to/Contract.sol:Lx–Ly] | [optional improvement with security invariants preserved] | [measurement or code fact] |
