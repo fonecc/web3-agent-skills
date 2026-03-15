@@ -3,6 +3,13 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const skillsDir = fileURLToPath(new URL('../skills/', import.meta.url));
+const repositoryDir = fileURLToPath(new URL('../', import.meta.url));
+const triggerCasesPath = 'evals/trigger-cases.json';
+const requiredExamples = {
+  'solidity-audit-demo': ['MiniVaultSwap.sol', 'EXPECTED_FINDINGS.md'],
+  'anchor-migration-demo': ['Escrow.sol', 'escrow.rs', 'EXPECTED_REVIEW.md'],
+  'foundry-test-demo': ['SimpleSavings.sol', 'WeakBaseline.t.sol', 'HardenedSuite.t.sol', 'README.md', 'foundry.toml'],
+};
 const namePattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const triggerPattern = /\b(?:use\s+(?:this\s+)?(?:skill\s+)?(?:when|for)|(?:trigger|activate)(?:s|ed)?\s+(?:when|on)|when(?:ever)?|if the user)\b|适用于|触发条件\s*[：:]?|当(?=[\p{L}])|遇到|用户(?:请求|要求|提到)/iu;
 
@@ -216,6 +223,63 @@ function validateSkill(directory) {
   return errors;
 }
 
+function validateTriggerCases(skills) {
+  const filename = join(repositoryDir, triggerCasesPath);
+  let cases;
+  try {
+    if (!statSync(filename).isFile()) return ['Expected a regular JSON file.'];
+    cases = JSON.parse(readFileSync(filename, 'utf8'));
+  } catch (error) {
+    if (error instanceof SyntaxError) return ['Invalid JSON: ' + error.message];
+    if (error.code === 'ENOENT') return ['Missing ' + triggerCasesPath];
+    return ['Cannot read trigger cases: ' + error.message];
+  }
+  if (!Array.isArray(cases)) return ['Expected a JSON array of trigger case objects.'];
+
+  const errors = [];
+  const ids = new Set();
+  const counts = new Map(skills.map(skill => [skill, { positive: 0, negative: 0 }]));
+  for (const [index, entry] of cases.entries()) {
+    const label = 'Case ' + (index + 1) + ': ';
+    if (!entry || typeof entry !== 'object' || Array.isArray(entry)) {
+      errors.push(label + 'expected an object.');
+      continue;
+    }
+
+    const { id, skill, prompt, shouldActivate } = entry;
+    if (typeof id !== 'string' || !id.trim()) errors.push(label + 'id must be a nonempty string.');
+    else if (ids.has(id.trim())) errors.push(label + 'duplicate id "' + id + '".');
+    else ids.add(id.trim());
+
+    const count = counts.get(skill);
+    if (typeof skill !== 'string') errors.push(label + 'skill must be a string.');
+    else if (!count) errors.push(label + 'unknown skill "' + skill + '".');
+    if (typeof prompt !== 'string' || !prompt.trim()) errors.push(label + 'prompt must be a nonempty string.');
+    if (typeof shouldActivate !== 'boolean') errors.push(label + 'shouldActivate must be a boolean.');
+    else if (count) count[shouldActivate ? 'positive' : 'negative']++;
+  }
+
+  for (const [skill, { positive, negative }] of counts) {
+    if (positive !== 4 || negative !== 2) {
+      errors.push(skill + ' must have 4 positive and 2 negative cases (found ' + positive + ' and ' + negative + ').');
+    }
+  }
+  return errors;
+}
+
+function validateExample(directory, files) {
+  const errors = [];
+  for (const file of files) {
+    try {
+      if (!statSync(join(repositoryDir, directory, file)).isFile()) errors.push(file + ' must be a regular file.');
+    } catch (error) {
+      if (error.code === 'ENOENT' || error.code === 'ENOTDIR') errors.push('Missing required file: ' + file);
+      else errors.push('Cannot access ' + file + ': ' + error.message);
+    }
+  }
+  return errors;
+}
+
 function main() {
   let directories;
   try {
@@ -232,18 +296,27 @@ function main() {
     return 1;
   }
 
-  let failed = 0;
+  const results = [];
   for (const directory of directories) {
-    const errors = validateSkill(directory);
+    results.push(['skills/' + directory, validateSkill(directory)]);
+  }
+  results.push([triggerCasesPath, validateTriggerCases(directories)]);
+  for (const [demo, files] of Object.entries(requiredExamples)) {
+    const directory = 'examples/' + demo;
+    results.push([directory, validateExample(directory, files)]);
+  }
+
+  let failed = 0;
+  for (const [path, errors] of results) {
     if (!errors.length) {
-      console.log('PASS skills/' + directory);
+      console.log('PASS ' + path);
       continue;
     }
     failed++;
-    console.log('FAIL skills/' + directory);
+    console.log('FAIL ' + path);
     for (const error of errors) console.log('  - ' + error);
   }
-  console.log((failed ? 'FAIL' : 'PASS') + ' summary: ' + (directories.length - failed) + ' passed, ' + failed + ' failed.');
+  console.log((failed ? 'FAIL' : 'PASS') + ' summary: ' + (results.length - failed) + ' passed, ' + failed + ' failed.');
   return failed ? 1 : 0;
 }
 

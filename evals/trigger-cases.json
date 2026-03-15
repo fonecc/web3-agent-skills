@@ -1,0 +1,110 @@
+[
+  {
+    "id": "solidity-01-permit",
+    "skill": "solidity-security-guard",
+    "prompt": "Audit this Solidity deposit-with-permit change. Check approval fallback, caller binding, allowance, and the assets credited to the depositor.",
+    "shouldActivate": true
+  },
+  {
+    "id": "solidity-02-cancun",
+    "skill": "solidity-security-guard",
+    "prompt": "Review a Solidity 0.8.24 refactor that replaces a storage lock with an OpenZeppelin transient guard. Check Cancun support, lock lifetime, and the target chains.",
+    "shouldActivate": true
+  },
+  {
+    "id": "solidity-03-amm",
+    "skill": "solidity-security-guard",
+    "prompt": "Review an AMM swap and a flash-loan callback in Solidity. Identify security assumptions for valuation, accounting, callback identity, and repayment.",
+    "shouldActivate": true
+  },
+  {
+    "id": "solidity-04-uups",
+    "skill": "solidity-security-guard",
+    "prompt": "Evaluate the security of upgrading an existing UUPS proxy from OpenZeppelin v4. Check initialization, authorization, and storage layout before proposing a patch.",
+    "shouldActivate": true
+  },
+  {
+    "id": "solidity-05-react-permit",
+    "skill": "solidity-security-guard",
+    "prompt": "In a React wallet dashboard, improve the spacing and keyboard focus of the ERC20 Permit modal. The task is entirely UI styling and accessibility.",
+    "shouldActivate": false
+  },
+  {
+    "id": "solidity-06-anchor",
+    "skill": "solidity-security-guard",
+    "prompt": "Review the signer and PDA constraints on my Anchor Rust escrow instruction. The repository contains only Solana programs.",
+    "shouldActivate": false
+  },
+  {
+    "id": "anchor-01-port",
+    "skill": "evm-to-anchor-migrator",
+    "prompt": "Port a Solidity ERC20 escrow to Anchor Rust. Start with the account matrix and then specify the vault PDA, signer constraints, and SPL Token CPI.",
+    "shouldActivate": true
+  },
+  {
+    "id": "anchor-02-cpi",
+    "skill": "evm-to-anchor-migrator",
+    "prompt": "Review my Anchor withdrawal instruction. Check canonical seeds, token program identity, post-CPI reload, and duplicate writable accounts.",
+    "shouldActivate": true
+  },
+  {
+    "id": "anchor-03-token2022",
+    "skill": "evm-to-anchor-migrator",
+    "prompt": "Design a Token-2022 Anchor deposit that accepts an approved transfer hook. Define the account schema and validation rules for remaining_accounts.",
+    "shouldActivate": true
+  },
+  {
+    "id": "anchor-04-layout",
+    "skill": "evm-to-anchor-migrator",
+    "prompt": "Review an Anchor Rust state migration that adds a bounded vector and changes PDA authority. Calculate space, rent, and lifecycle constraints.",
+    "shouldActivate": true
+  },
+  {
+    "id": "anchor-05-evm-only",
+    "skill": "evm-to-anchor-migrator",
+    "prompt": "Audit this Solidity-compiled bridge adapter on Ethereum. The Solana destination is managed by a separate team and out of scope.",
+    "shouldActivate": false
+  },
+  {
+    "id": "anchor-06-react-wallet",
+    "skill": "evm-to-anchor-migrator",
+    "prompt": "Fix the wallet connect button and mobile layout in my React Solana app. The on-chain Anchor instructions and client transaction assembly are settled.",
+    "shouldActivate": false
+  },
+  {
+    "id": "foundry-01-reverts",
+    "skill": "foundry-test-patterns",
+    "prompt": "Write Foundry tests for a Solidity vault matching parameterized custom errors and the exact Deposit event fields. Include zero and maximum deposit limits.",
+    "shouldActivate": true
+  },
+  {
+    "id": "foundry-02-fuzz",
+    "skill": "foundry-test-patterns",
+    "prompt": "Upgrade my Forge fuzz tests. Replace wide vm.assume ranges with valid bounded inputs, cover both actors, and report coverage gaps.",
+    "shouldActivate": true
+  },
+  {
+    "id": "foundry-03-invariant",
+    "skill": "foundry-test-patterns",
+    "prompt": "Build a stateful Foundry invariant handler for a savings ledger. Track observed deposits and withdrawals, and prove both actions are reachable.",
+    "shouldActivate": true
+  },
+  {
+    "id": "foundry-04-fork",
+    "skill": "foundry-test-patterns",
+    "prompt": "Make a flaky Forge mainnet fork suite deterministic. Pin chain and block, load RPC from environment, and check the relevant coverage.",
+    "shouldActivate": true
+  },
+  {
+    "id": "foundry-05-hardhat",
+    "skill": "foundry-test-patterns",
+    "prompt": "Write TypeScript tests using Hardhat and Chai to check a Solidity error and event. This project uses Hardhat for every test.",
+    "shouldActivate": false
+  },
+  {
+    "id": "foundry-06-python",
+    "skill": "foundry-test-patterns",
+    "prompt": "Create a Python script that reads Forge coverage JSON and renders a local CSV summary. The task only transforms report files.",
+    "shouldActivate": false
+  }
+]
