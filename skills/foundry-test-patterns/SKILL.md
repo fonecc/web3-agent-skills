@@ -164,7 +164,7 @@ When moving a test between layers, preserve the behavior covered and the command
 - Construct the subject and its dependencies with explicit values for limits, balances, approvals, and time.
 - Use stable labeled actors from `makeAddr`. Fund and approve only the required amounts where the test models an allowance boundary.
 - For a handler, keep a finite set of actors and select among eligible actors using current fixture state.
-- Split valid state-changing actions from exact-revert tests. Use explicit metrics to observe actions that intentionally skip.
+- Split valid state-changing actions from exact-revert tests. Reconcile attempts = successes + skips per selector and exclude setup calls from campaign totals.
 - Record ghost amounts from independently observed flows after successful calls. Keep track of donations, fees, yield, and burns if those actions are in scope.
 - Make the approach to dependency behavior visible. A synthetic exact-transfer token is suitable for simple accounting; fee-bearing or callback cases need their own explicit fixture policy.
 - Keep assertion helpers scoped to the real state and asset deltas. Use a separate mutation-focused assertion if it confirms a distinct property.

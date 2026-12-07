@@ -131,6 +131,7 @@ For each material flow, capture the following before reviewing its implementatio
 - Use the [audit report template](assets/audit-report-template.md).
 - Describe the severity, source locations, failed security property, impact, and minimal remediation for each finding.
 - Use source evidence from the reviewed revision. Read the file again after editing so report locations refer to the stated revision.
+- For PRs, fill the report’s change-impact table with every reachable entry point, deployment input and regression test.
 - In an audit, present the minimal proposed diff and leave application to the requested scope.
 - In an authorized implementation or refactor, apply the smallest patch and review its diff for unrelated changes.
 - Preserve caller-facing behavior unless changing it is required to enforce the invariant. Document any intended ABI, event, or revert change.

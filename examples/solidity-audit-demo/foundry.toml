@@ -1,0 +1,8 @@
+[profile.default]
+src = "."
+test = "test"
+libs = ["node_modules"]
+solc = "0.8.24"
+evm_version = "cancun"
+block_timestamp = 1000
+remappings = ["@openzeppelin/contracts/=node_modules/@openzeppelin/contracts/"]

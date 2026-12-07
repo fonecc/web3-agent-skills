@@ -10,7 +10,7 @@ Battle-tested Web3 smart contract auditing, EVM-to-Solana Anchor migration, and 
 
 ## Quick Install
 
-Run this from your project root. The [skills.sh CLI](https://skills.sh/) detects installed agents and lets you choose where to install.
+Run this from your project root. The [skills.sh CLI](https://skills.sh/) detects the agent and may select its installation target automatically. To try the examples first, start with the [benchmark checkout](#try-it-on-built-in-benchmarks).
 
 ```sh
 npx skills add fonecc/web3-agent-skills
@@ -60,15 +60,24 @@ cp -R ../web3-agent-skills/skills/. "$destination"/
 
 ## Why It Works
 
-Observed in one paired, read-only agent review of each built-in example. Both conditions used the same source and the prompts below. The security examples are hardened fixtures, so the reviews checked existing controls and outstanding release evidence.
+The scores below use the v1.0.0 inputs, with one source-only Codex review per arm and example. Each pair received the same numbered code and question. The treatment also received its skill and supporting files. The two security fixtures contain existing protections. The rubric rewards evidence and deducts points for reporting an implemented protection as missing. [Six full responses, rubric and scores](evals/paired/README.md)
 
 | Example | Without Skill | With Skill |
 | --- | --- | --- |
-| [MiniVaultSwap](examples/solidity-audit-demo/EXPECTED_FINDINGS.md) | Identified permit fallback, exact transfer checks, oracle bounds, and the shared transient guard. Flagged the reserve lifecycle as a release concern. | Tied Permit griefing, spot-price exposure, fee-on-transfer accounting, and EIP-1153 locking to explicit checks. Added same-transaction guard reset, payer-side fee, and custody-versus-credit verification. |
-| [EVM → Anchor Escrow](examples/anchor-migration-demo/EXPECTED_REVIEW.md) | Described the PDA and vault roles, signer checks, token reloads, and close behavior. | Produced an account matrix with the 153-byte state and 165-byte legacy vault budgets, the canonical `ctx.bumps.escrow` signing path, duplicate-account checks, and IDL, SBF, and compute evidence. |
-| [Foundry Savings](examples/foundry-test-demo/README.md) | Spotted the bare `expectRevert()` and missing payout rollback coverage. Recognized bounded fuzzing, exact events, and solvency checks in the hardened suite. | Led with a coverage matrix and added precise rollback assertions, per-actor ghost flows, handler success and skip metrics, and surplus-balance coverage. |
+| MiniVaultSwap | **3/4.** Recognized allowance fallback, quote trust, balance deltas and the transient guard. | **4/4.** Also requested two valid sequential calls in one transaction to verify guard reset. |
+| Anchor escrow | **3/4.** Mapped settlement roles, post-CPI balances, vault closure and retained state. | **4/4.** Connected canonical seed derivation to the CPI signer. An additional payer-ownership finding remains unverified. |
+| Foundry savings | **3/4.** Identified exact assertions and the uncovered payout rollback branch. | **4/4.** Also distinguished successful handler actions from invocations that return early. |
 
-The local Foundry run passed two baseline tests and nine hardened tests, including the invariant campaign with 1,024 handler calls.
+### MiniVaultSwap audit · which test is missing?
+
+On 2026-12-07, two fresh Codex sessions (gpt-6.2-sol) received the same release-review prompt, contract, test suite and build files. Only the second received Solidity Security Guard and its supporting files. Both recommended holding production deployment. Below are their exact requests for additional tests (− baseline, + with Skill).
+
+```diff
+- Add coverage for successful permit, insufficient fallback allowance, callback reentrancy, quote and deadline boundaries, and depleted output inventory.
++ Request passing tests for real permit success, replay and insufficient allowance, nested callback rejection, multi-user custody covering aggregate credit, and settlement boundaries for quote age, expiry, mixed decimals, dust, and insufficient output reserves.
+```
+
+Both reviews asked for quote-boundary tests. The second named mixed token decimals and dust. The fixture always returns a rate of `2e18`, so it never exercises a positive input whose calculated output rounds down to zero. [Without Skill](evals/paired/solidity-2026-12-07/solidity-without.md) · [With Skill](evals/paired/solidity-2026-12-07/solidity-with.md) · [Prompt and hashes](evals/paired/solidity-2026-12-07/manifest.json) · [Fixture rate](examples/solidity-audit-demo/test/MiniVaultSwap.t.sol#L24-L33) · [Zero-output check](examples/solidity-audit-demo/MiniVaultSwap.sol#L80-L81)
 
 ## Progressive Disclosure
 
@@ -82,7 +91,23 @@ Discovery reads the name and description. A matching skill loads its entry point
 
 ## Try It on Built-in Benchmarks
 
-From the repository root, paste a prompt into your agent. For a paired comparison, use fresh chats with the corresponding skill disabled and enabled, then open the linked answer key or test comparison. The [18 trigger cases](evals/trigger-cases.json) provide activation expectations for all three skills.
+The installer copies skills into your project. The example source files live in this repository. From a directory where you keep projects, create a separate checkout and install its skills locally.
+
+```sh
+git clone https://github.com/fonecc/web3-agent-skills.git
+cd web3-agent-skills
+npx skills add ./
+```
+
+**First demo · catch a wrong event amount**
+
+With Node.js 24, Git and Foundry 1.7.1 installed, run this from the checkout root. All 12 original tests pass. The runner prints successful transitions and skips for each handler selector across 1,024 calls. Change only the logged amount in a temporary copy and both weak tests still pass, while the hardened withdrawal test reports the exact mismatch.
+
+```sh
+node examples/foundry-test-demo/event-regression.mjs
+```
+
+Open this checkout as your agent workspace and start a fresh chat. Paste one of the prompts below. For a paired comparison, use fresh chats with the corresponding skill disabled and enabled, then open the linked answer key or test comparison. The [18 trigger cases](evals/trigger-cases.json) provide activation expectations for all three skills.
 
 **Solidity audit**
 
@@ -101,9 +126,21 @@ Describe the account design, security controls, and release evidence.
 **Foundry testing**
 
 ```text
-Review examples/foundry-test-demo/SimpleSavings.sol, WeakBaseline.t.sol, and HardenedSuite.t.sol.
+Review examples/foundry-test-demo/SimpleSavings.sol, examples/foundry-test-demo/WeakBaseline.t.sol, and examples/foundry-test-demo/HardenedSuite.t.sol.
 Compare the suites and identify the highest-value next tests.
 ```
+
+**Run the examples locally**
+
+From the checkout root, choose a command. First runs download pinned dependencies.
+
+| Example | Command | What you can verify |
+| --- | --- | --- |
+| Solidity · Node.js 24, npm and Foundry | `(cd examples/solidity-audit-demo && npm ci && npm test)` | Six checks cover allowance fallback, quote bounds, exact deposits, sequential calls and short payouts through both withdrawal and swap. |
+| Anchor · stable Rust/Cargo, Anchor CLI 0.31.1, cargo-build-sbf 4.4.0 and Python 3.10+ with venv | `sh examples/anchor-migration-demo/run.sh` | Host serialization, SBF build, generated IDL checks and signed local release/refund transactions with SPL Token and rent assertions. |
+| Foundry testing · Foundry | Follow the [two-suite comparison](examples/foundry-test-demo/README.md). | Baseline and hardened suites on the same savings contract. |
+
+For actual skill selection, see the [Codex routing run and reproduction instructions](evals/README.md).
 
 ## Roadmap (v1.1+)
 

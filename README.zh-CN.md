@@ -10,7 +10,7 @@
 
 ## 快速安装
 
-从项目根目录运行。[skills.sh CLI](https://skills.sh/) 会检测本机 Agent，并让你选择安装目标。
+从项目根目录运行。[skills.sh CLI](https://skills.sh/) 会检测 Agent，并可能自动选择安装目标。如果想先试跑示例，可以直接从[克隆示例仓库](#试跑内置示例)开始。
 
 ```sh
 npx skills add fonecc/web3-agent-skills
@@ -60,15 +60,24 @@ cp -R ../web3-agent-skills/skills/. "$destination"/
 
 ## 为什么有效
 
-每个内置示例做了一组只读对照评审。两组使用相同源码和下方提示词的英文版。安全审查示例提供的是已加固实现，评审针对现有防护及仍需补齐的发布证据。
+下表使用 v1.0.0 的源码和技能内容，每个示例做了一组 Codex 只读评审。两组收到相同的带行号源码和问题，实验组额外收到对应 Skill 及其参考材料。两个安全示例均已加固。评分认可有代码依据的结论，把已有防护误报为缺失会单独扣分。[六份完整输出、评分规则及逐项得分](evals/paired/README.md)
 
-| 示例 | 无技能 | 加载技能 |
+| 示例 | 无 Skill | 加载 Skill |
 | --- | --- | --- |
-| [MiniVaultSwap](examples/solidity-audit-demo/EXPECTED_FINDINGS.md) | 识别 Permit 回退、精确到账、报价边界和共用的瞬态锁，并指出储备资金生命周期需要确认。 | 将 Permit 抢跑拒绝服务、现货定价、转账扣费和 EIP-1153 锁逐项对应到检查，补充同一交易内锁重置、付款方扣费及托管资产与用户债权的核对。 |
-| [EVM → Anchor Escrow](examples/anchor-migration-demo/EXPECTED_REVIEW.md) | 说明 PDA、金库、签名者、CPI 后重读和关闭行为。 | 先列账户矩阵，算出 153 字节状态账户和 165 字节旧版 SPL 金库，明确 `ctx.bumps.escrow` 签名、重复账户约束，以及 IDL、SBF 和计算单元验证。 |
-| [Foundry Savings](examples/foundry-test-demo/README.md) | 指出裸 `expectRevert()` 和付款失败回滚测试缺口，识别强化版的有界 Fuzz、精确事件和偿付能力检查。 | 先给覆盖矩阵，细化精确回滚断言，并补充按 Actor 追踪 Ghost Variables、Handler 成功与跳过次数及超额余额检查。 |
+| MiniVaultSwap | **3/4**。识别了授权回退、报价可信度、余额差额和瞬态锁。 | **4/4**。进一步提出在同一交易内连续执行两次有效调用，验证锁已释放。 |
+| Anchor 托管 | **3/4**。识别了结算角色、CPI 后余额、关闭金库和保留状态。 | **4/4**。明确将 canonical seeds 与 CPI 签名关联；额外提出的付款方所有权问题仍待运行时验证。 |
+| Foundry 金库 | **3/4**。识别了精确断言和付款失败回滚的覆盖缺口。 | **4/4**。进一步区分了成功执行的 Handler 操作和提前返回的调用。 |
 
-本地 Foundry 验证中，基线的 2 项测试和强化版的 9 项测试均通过，其中 Invariant 执行了 1,024 次 Handler 调用。
+### MiniVaultSwap 审计实录 · 还缺哪项测试？
+
+2026-12-07，两个独立的 Codex 会话（gpt-6.2-sol）收到相同的发布审计问题、合约、测试和构建文件。仅第二组额外收到 Solidity Security Guard 及其配套资料。两组都建议暂缓生产部署。下面摘录两组对补测的原话，减号为无 Skill 组，加号为带 Skill 组。
+
+```diff
+- Add coverage for successful permit, insufficient fallback allowance, callback reentrancy, quote and deadline boundaries, and depleted output inventory.
++ Request passing tests for real permit success, replay and insufficient allowance, nested callback rejection, multi-user custody covering aggregate credit, and settlement boundaries for quote age, expiry, mixed decimals, dust, and insufficient output reserves.
+```
+
+两组都提出要测报价边界。带 Skill 的一组具体点出了代币精度不同和极小金额两种情况。示例预言机的报价始终为 `2e18`，因此现有测试覆盖不到输入大于零、换算后输出却向下取整为零的分支。 [无 Skill 原文](evals/paired/solidity-2026-12-07/solidity-without.md) · [带 Skill 原文](evals/paired/solidity-2026-12-07/solidity-with.md) · [提示词与哈希](evals/paired/solidity-2026-12-07/manifest.json) · [示例报价](examples/solidity-audit-demo/test/MiniVaultSwap.t.sol#L24-L33) · [零输出检查](examples/solidity-audit-demo/MiniVaultSwap.sol#L80-L81)
 
 ## 渐进式披露
 
@@ -82,7 +91,23 @@ flowchart LR
 
 ## 试跑内置示例
 
-从仓库根目录把提示词复制给 Agent。对照时用两个新会话，分别关闭和启用对应技能，再查看上方答案或测试对照。[18 条触发评估用例](evals/trigger-cases.json) 覆盖三个技能的触发预期。
+安装器会把技能复制到当前项目，示例源码位于本仓库。在平时存放项目的目录中执行以下命令，创建独立副本并为它安装技能。
+
+```sh
+git clone https://github.com/fonecc/web3-agent-skills.git
+cd web3-agent-skills
+npx skills add ./
+```
+
+**第一个演示：发现提现事件金额错误**
+
+在装好 Node.js 24、Git 和 Foundry 1.7.1 后，从克隆仓库的根目录运行。原版 12 项测试全部通过。脚本会按 Handler 方法列出 1,024 次调用中成功改变状态和跳过的次数。脚本只在临时副本里把提现事件的金额改为零，两项弱测试仍然通过，强化测试会报出具体金额不匹配。
+
+```sh
+node examples/foundry-test-demo/event-regression.mjs
+```
+
+在 Agent 中打开刚克隆的目录，新建会话，粘贴下方任意一条提示词。对照时用两个新会话，分别关闭和启用对应技能，再查看上方答案或测试对照。[18 条触发评估用例](evals/trigger-cases.json) 覆盖三个技能的触发预期。
 
 **Solidity 审计**
 
@@ -101,9 +126,21 @@ flowchart LR
 **Foundry 测试**
 
 ```text
-审查 examples/foundry-test-demo/SimpleSavings.sol、WeakBaseline.t.sol 和 HardenedSuite.t.sol。
+审查 examples/foundry-test-demo/SimpleSavings.sol、examples/foundry-test-demo/WeakBaseline.t.sol 和 examples/foundry-test-demo/HardenedSuite.t.sol。
 比较两套测试，并指出最值得补充的测试。
 ```
+
+**本地运行示例**
+
+从克隆仓库的根目录选择一条命令，首次运行会下载固定版本的依赖。
+
+| 示例 | 命令 | 可验证的结果 |
+| --- | --- | --- |
+| Solidity · Node.js 24、npm 和 Foundry | `(cd examples/solidity-audit-demo && npm ci && npm test)` | Cancun 下运行六项检查，覆盖已有授权回退、报价边界、精确到账、同一交易连续调用，以及提现和兑换少付时的回滚。 |
+| Anchor · 稳定版 Rust/Cargo、Anchor CLI 0.31.1、cargo-build-sbf 4.4.0、支持 venv 的 Python 3.10+ | `sh examples/anchor-migration-demo/run.sh` | 验证主机序列化和 SBF 构建，用生成的 IDL 核对指令，再签名执行放款和退款，检查代币余额与租金去向。 |
+| Foundry 测试 · Foundry | 按[两套测试的对照说明](examples/foundry-test-demo/README.md)运行。 | 在同一个金库合约上分别运行基线和强化版测试。 |
+
+实际技能选择结果及复跑命令见 [Codex 触发评估](evals/README.md)。
 
 ## 路线图（v1.1+）
 

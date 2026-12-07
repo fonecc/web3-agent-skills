@@ -1,0 +1,10 @@
+{
+  "name": "minivaultswap-review-example",
+  "private": true,
+  "dependencies": {
+    "@openzeppelin/contracts": "5.2.0"
+  },
+  "scripts": {
+    "test": "forge test --match-contract MiniVaultSwapChecks -vv"
+  }
+}

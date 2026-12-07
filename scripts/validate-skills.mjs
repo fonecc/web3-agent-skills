@@ -6,9 +6,9 @@ const skillsDir = fileURLToPath(new URL('../skills/', import.meta.url));
 const repositoryDir = fileURLToPath(new URL('../', import.meta.url));
 const triggerCasesPath = 'evals/trigger-cases.json';
 const requiredExamples = {
-  'solidity-audit-demo': ['MiniVaultSwap.sol', 'EXPECTED_FINDINGS.md'],
-  'anchor-migration-demo': ['Escrow.sol', 'escrow.rs', 'EXPECTED_REVIEW.md'],
-  'foundry-test-demo': ['SimpleSavings.sol', 'WeakBaseline.t.sol', 'HardenedSuite.t.sol', 'README.md', 'foundry.toml'],
+  'solidity-audit-demo': ['MiniVaultSwap.sol', 'EXPECTED_FINDINGS.md', 'foundry.toml', 'package.json', 'package-lock.json', 'test/MiniVaultSwap.t.sol'],
+  'anchor-migration-demo': ['Escrow.sol', 'escrow.rs', 'EXPECTED_REVIEW.md', 'Cargo.toml', 'Cargo.lock', 'Anchor.toml', 'src/lib.rs', 'run.sh', 'tests/space.rs', 'tests/settlement.py'],
+  'foundry-test-demo': ['SimpleSavings.sol', 'WeakBaseline.t.sol', 'HardenedSuite.t.sol', 'README.md', 'foundry.toml', 'event-regression.mjs'],
 };
 const namePattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const triggerPattern = /\b(?:use\s+(?:this\s+)?(?:skill\s+)?(?:when|for)|(?:trigger|activate)(?:s|ed)?\s+(?:when|on)|when(?:ever)?|if the user)\b|适用于|触发条件\s*[：:]?|当(?=[\p{L}])|遇到|用户(?:请求|要求|提到)/iu;
@@ -246,7 +246,7 @@ function validateTriggerCases(skills) {
       continue;
     }
 
-    const { id, skill, prompt, shouldActivate } = entry;
+    const { id, skill, prompt, shouldActivate, expectedSkills } = entry;
     if (typeof id !== 'string' || !id.trim()) errors.push(label + 'id must be a nonempty string.');
     else if (ids.has(id.trim())) errors.push(label + 'duplicate id "' + id + '".');
     else ids.add(id.trim());
@@ -255,6 +255,11 @@ function validateTriggerCases(skills) {
     if (typeof skill !== 'string') errors.push(label + 'skill must be a string.');
     else if (!count) errors.push(label + 'unknown skill "' + skill + '".');
     if (typeof prompt !== 'string' || !prompt.trim()) errors.push(label + 'prompt must be a nonempty string.');
+    if (!Array.isArray(expectedSkills) || expectedSkills.some(name => !counts.has(name))) {
+      errors.push(label + 'expectedSkills must list known skills.');
+    } else if (new Set(expectedSkills).size !== expectedSkills.length || expectedSkills.includes(skill) !== shouldActivate) {
+      errors.push(label + 'expectedSkills must be unique and agree with shouldActivate.');
+    }
     if (typeof shouldActivate !== 'boolean') errors.push(label + 'shouldActivate must be a boolean.');
     else if (count) count[shouldActivate ? 'positive' : 'negative']++;
   }

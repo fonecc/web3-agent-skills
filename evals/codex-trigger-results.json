@@ -1,0 +1,295 @@
+{
+  "startedAt": "2026-12-07T12:07:59.800Z",
+  "client": "codex-cli 0.174.0-alpha.17",
+  "model": "gpt-6.2-sol",
+  "results": [
+    {
+      "id": "solidity-01-permit",
+      "expected": [
+        "solidity-security-guard"
+      ],
+      "actual": [
+        "solidity-security-guard"
+      ],
+      "missed": [],
+      "unexpected": [],
+      "evidence": [
+        {
+          "skill": "solidity-security-guard",
+          "event": "item_1"
+        }
+      ],
+      "status": "pass"
+    },
+    {
+      "id": "solidity-02-cancun",
+      "expected": [
+        "solidity-security-guard"
+      ],
+      "actual": [
+        "solidity-security-guard"
+      ],
+      "missed": [],
+      "unexpected": [],
+      "evidence": [
+        {
+          "skill": "solidity-security-guard",
+          "event": "item_1"
+        }
+      ],
+      "status": "pass"
+    },
+    {
+      "id": "solidity-03-amm",
+      "expected": [
+        "solidity-security-guard"
+      ],
+      "actual": [
+        "solidity-security-guard"
+      ],
+      "missed": [],
+      "unexpected": [],
+      "evidence": [
+        {
+          "skill": "solidity-security-guard",
+          "event": "item_2"
+        }
+      ],
+      "status": "pass"
+    },
+    {
+      "id": "solidity-04-uups",
+      "expected": [
+        "solidity-security-guard"
+      ],
+      "actual": [
+        "solidity-security-guard"
+      ],
+      "missed": [],
+      "unexpected": [],
+      "evidence": [
+        {
+          "skill": "solidity-security-guard",
+          "event": "item_2"
+        }
+      ],
+      "status": "pass"
+    },
+    {
+      "id": "solidity-05-react-permit",
+      "expected": [],
+      "actual": [],
+      "missed": [],
+      "unexpected": [],
+      "evidence": [],
+      "status": "pass"
+    },
+    {
+      "id": "solidity-06-anchor",
+      "expected": [
+        "evm-to-anchor-migrator"
+      ],
+      "actual": [
+        "evm-to-anchor-migrator"
+      ],
+      "missed": [],
+      "unexpected": [],
+      "evidence": [
+        {
+          "skill": "evm-to-anchor-migrator",
+          "event": "item_1"
+        }
+      ],
+      "status": "pass"
+    },
+    {
+      "id": "anchor-01-port",
+      "expected": [
+        "evm-to-anchor-migrator"
+      ],
+      "actual": [
+        "evm-to-anchor-migrator"
+      ],
+      "missed": [],
+      "unexpected": [],
+      "evidence": [
+        {
+          "skill": "evm-to-anchor-migrator",
+          "event": "item_2"
+        }
+      ],
+      "status": "pass"
+    },
+    {
+      "id": "anchor-02-cpi",
+      "expected": [
+        "evm-to-anchor-migrator"
+      ],
+      "actual": [
+        "evm-to-anchor-migrator"
+      ],
+      "missed": [],
+      "unexpected": [],
+      "evidence": [
+        {
+          "skill": "evm-to-anchor-migrator",
+          "event": "item_1"
+        }
+      ],
+      "status": "pass"
+    },
+    {
+      "id": "anchor-03-token2022",
+      "expected": [
+        "evm-to-anchor-migrator"
+      ],
+      "actual": [
+        "evm-to-anchor-migrator"
+      ],
+      "missed": [],
+      "unexpected": [],
+      "evidence": [
+        {
+          "skill": "evm-to-anchor-migrator",
+          "event": "item_3"
+        }
+      ],
+      "status": "pass"
+    },
+    {
+      "id": "anchor-04-layout",
+      "expected": [
+        "evm-to-anchor-migrator"
+      ],
+      "actual": [
+        "evm-to-anchor-migrator"
+      ],
+      "missed": [],
+      "unexpected": [],
+      "evidence": [
+        {
+          "skill": "evm-to-anchor-migrator",
+          "event": "item_1"
+        }
+      ],
+      "status": "pass"
+    },
+    {
+      "id": "anchor-05-evm-only",
+      "expected": [
+        "solidity-security-guard"
+      ],
+      "actual": [
+        "solidity-security-guard"
+      ],
+      "missed": [],
+      "unexpected": [],
+      "evidence": [
+        {
+          "skill": "solidity-security-guard",
+          "event": "item_1"
+        }
+      ],
+      "status": "pass"
+    },
+    {
+      "id": "anchor-06-react-wallet",
+      "expected": [],
+      "actual": [],
+      "missed": [],
+      "unexpected": [],
+      "evidence": [],
+      "status": "pass"
+    },
+    {
+      "id": "foundry-01-reverts",
+      "expected": [
+        "foundry-test-patterns"
+      ],
+      "actual": [
+        "foundry-test-patterns"
+      ],
+      "missed": [],
+      "unexpected": [],
+      "evidence": [
+        {
+          "skill": "foundry-test-patterns",
+          "event": "item_2"
+        }
+      ],
+      "status": "pass"
+    },
+    {
+      "id": "foundry-02-fuzz",
+      "expected": [
+        "foundry-test-patterns"
+      ],
+      "actual": [
+        "foundry-test-patterns"
+      ],
+      "missed": [],
+      "unexpected": [],
+      "evidence": [
+        {
+          "skill": "foundry-test-patterns",
+          "event": "item_2"
+        }
+      ],
+      "status": "pass"
+    },
+    {
+      "id": "foundry-03-invariant",
+      "expected": [
+        "foundry-test-patterns"
+      ],
+      "actual": [
+        "foundry-test-patterns"
+      ],
+      "missed": [],
+      "unexpected": [],
+      "evidence": [
+        {
+          "skill": "foundry-test-patterns",
+          "event": "item_3"
+        }
+      ],
+      "status": "pass"
+    },
+    {
+      "id": "foundry-04-fork",
+      "expected": [
+        "foundry-test-patterns"
+      ],
+      "actual": [
+        "foundry-test-patterns"
+      ],
+      "missed": [],
+      "unexpected": [],
+      "evidence": [
+        {
+          "skill": "foundry-test-patterns",
+          "event": "item_1"
+        }
+      ],
+      "status": "pass"
+    },
+    {
+      "id": "foundry-05-hardhat",
+      "expected": [],
+      "actual": [],
+      "missed": [],
+      "unexpected": [],
+      "evidence": [],
+      "status": "pass"
+    },
+    {
+      "id": "foundry-06-python",
+      "expected": [],
+      "actual": [],
+      "missed": [],
+      "unexpected": [],
+      "evidence": [],
+      "status": "pass"
+    }
+  ]
+}

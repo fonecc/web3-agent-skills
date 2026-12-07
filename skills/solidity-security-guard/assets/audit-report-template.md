@@ -8,6 +8,16 @@
 - **Disposition** — [Block / Conditional / Pass for reviewed scope, with the evidence for the decision]
 - **Coverage limits** — [missing source, unverifiable assumptions, and checks left open]
 
+## PR change impact
+
+For a diff, record the base and head revisions. Follow each changed helper through intermediate calls to every reachable entry point. Use a separate row when the affected asset, property or test differs.
+
+| Changed function or setting (file and line) | Reachable entry point and call chain | Asset or invariant affected | Deployment or configuration source | Regression test and result |
+| --- | --- | --- | --- | --- |
+| [changed symbol, base → head] | [external caller → helper] | [what must still hold] | [constructor, initializer or script and value origin] | [named test, observed result or missing evidence] |
+
+Identify who supplies each material address or value on the target chain. Mark fixture-only bindings and missing production evidence explicitly.
+
 ## Findings Summary Table
 
 | ID | Severity | Title | Location | Status |

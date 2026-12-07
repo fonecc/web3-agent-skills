@@ -147,8 +147,12 @@ contract SavingsHandler is SavingsChecks {
     address[2] private actors;
     uint256 public ghostDeposited;
     uint256 public ghostWithdrawn;
+    uint256 public depositAttempts;
+    uint256 public withdrawAttempts;
     uint256 public depositCount;
     uint256 public withdrawCount;
+    uint256 public skippedDeposits;
+    uint256 public skippedWithdrawals;
 
     constructor(SimpleSavings vault_, address[2] memory actors_) {
         vault = vault_;
@@ -156,15 +160,23 @@ contract SavingsHandler is SavingsChecks {
     }
 
     function deposit(uint256 seed, uint256 amountSeed) external {
+        ++depositAttempts;
         address actor = _actor(seed, false);
-        if (actor == address(0)) return;
+        if (actor == address(0)) {
+            ++skippedDeposits;
+            return;
+        }
         ghostDeposited += _deposit(actor, bound(amountSeed, 1, actor.balance));
         ++depositCount;
     }
 
     function withdraw(uint256 seed, uint256 amountSeed) external {
+        ++withdrawAttempts;
         address actor = _actor(seed, true);
-        if (actor == address(0)) return;
+        if (actor == address(0)) {
+            ++skippedWithdrawals;
+            return;
+        }
         uint256 saved = vault.savings(actor);
         uint256 limit = vault.MAX_WITHDRAWAL();
         ghostWithdrawn += _withdraw(actor, bound(amountSeed, 1, saved < limit ? saved : limit));
@@ -212,6 +224,33 @@ contract SavingsInvariantSuite is Test {
         _assertAccounting();
     }
 
+    function test_Handler_WhenNoActorIsEligible_CountsSkips() public {
+        handler.withdraw(0, 1 ether);
+        handler.withdraw(0, 1);
+        assertEq(handler.skippedWithdrawals(), 1);
+        assertEq(handler.ghostWithdrawn(), 1 ether);
+        handler.deposit(0, actors[0].balance);
+        handler.deposit(1, actors[1].balance);
+        handler.deposit(0, 1);
+        assertEq(handler.skippedDeposits(), 1);
+        assertEq(handler.ghostDeposited(), initialFunds + 1 ether);
+        _assertAccounting();
+    }
+
+    // The demo runner collects one record per campaign run in its temporary workspace.
+    function afterInvariant() public {
+        if (!vm.envOr("SAVINGS_REPORT_METRICS", false)) return;
+        string memory key = "handler";
+        // Exclude the single successful setup deposit from campaign traffic.
+        vm.serializeUint(key, "depositAttempts", handler.depositAttempts() - 1);
+        vm.serializeUint(key, "depositSuccesses", handler.depositCount() - 1);
+        vm.serializeUint(key, "depositSkips", handler.skippedDeposits());
+        vm.serializeUint(key, "withdrawAttempts", handler.withdrawAttempts());
+        vm.serializeUint(key, "withdrawSuccesses", handler.withdrawCount());
+        string memory record = vm.serializeUint(key, "withdrawSkips", handler.skippedWithdrawals());
+        vm.writeLine("handler-metrics.jsonl", record);
+    }
+
     /// forge-config: default.invariant.fail-on-revert = true
     function invariant_SavingsAreSolventAndConserved() public view {
         _assertAccounting();
@@ -220,6 +259,8 @@ contract SavingsInvariantSuite is Test {
     function _assertAccounting() private view {
         uint256 custody = address(vault).balance;
         uint256 claims = vault.savings(actors[0]) + vault.savings(actors[1]);
+        assertEq(handler.depositAttempts(), handler.depositCount() + handler.skippedDeposits(), "deposit attempts");
+        assertEq(handler.withdrawAttempts(), handler.withdrawCount() + handler.skippedWithdrawals(), "withdraw attempts");
         uint256 deposits = handler.ghostDeposited();
         uint256 withdrawals = handler.ghostWithdrawn();
         assertGe(deposits, withdrawals, "ghost payouts within receipts");

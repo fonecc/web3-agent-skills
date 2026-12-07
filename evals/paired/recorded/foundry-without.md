@@ -1,0 +1,14 @@
+**The highest-value next test is a rejected payout.** `PayoutFailed` is the only explicit revert branch without a matching test. The vault updates both accounting entries before making the external call, so this test should verify that a failed payout rolls back both updates. (SimpleSavings.sol 25–35; HardenedSuite.t.sol 82–127)
+
+### Suite comparison
+
+- **WeakBaseline** checks one depositor’s recorded claim and accepts any revert on an unfunded withdrawal. It leaves successful payouts, asset movement, aggregate accounting, events, and the specific revert reason unverified. (WeakBaseline.t.sol 15–26)
+- **HardenedSuite** checks exact native-asset and accounting deltas, event emitter and fields, revert origin and error data, and unchanged state after the failures it exercises. It covers one-wei deposits, zero amounts, the cap boundary, and an unfunded caller while another saver has funds. The fuzz test varies amounts for a single round trip. (HardenedSuite.t.sol 20–60, 77–143)
+- **SavingsInvariantSuite** checks aggregate claims against observed flows, solvency, and fixture-wide asset conservation across sequences. It seeds a deposit and separately verifies both handler actions execute. The handler bounds inputs to valid amounts for two actors, so these sequences provide evidence for successful operations within that fixture and leave rejection paths and recipient callbacks untested. (HardenedSuite.t.sol 146–181, 191–229)
+
+### Next tests in priority order
+
+1. **Rejected payout and recovery.** Use a depositor contract whose receiver rejects payment. Expect `PayoutFailed` from the vault and verify unchanged recipient and vault balances, individual and total claims, and no committed `Withdrawn` event. Then enable receipt and verify the same valid withdrawal succeeds. (SimpleSavings.sol 25–35; HardenedSuite.t.sol 54–60)
+2. **State visible during a successful callback.** Have a receiving contract record its claim and `totalSavings` during payment. Assert both already reflect the debit, then verify the final payout and accounting. This pins the ordering at the external-call boundary, which the existing before-and-after snapshots leave unverified. (SimpleSavings.sol 31–35; HardenedSuite.t.sol 39–51)
+3. **Declared cap and repeated withdrawals.** Assert `MAX_WITHDRAWAL()` equals `2 ether` so a change to the constant fails independently of getter-derived bounds. Exercise two cap-sized withdrawals from one funded account to pin the per-withdrawal policy. (SimpleSavings.sol 4, 14, 25–29; HardenedSuite.t.sol 68–75, 90–94, 105–115)
+4. **Positive but insufficient claim.** Give both savers funds and request one wei above the caller’s positive claim while staying within the cap. Check the exact `InsufficientSavings` arguments and preserve both claims and vault balances. This extends the existing zero-claim case. (SimpleSavings.sol 27–29; HardenedSuite.t.sol 117–127)

@@ -17,3 +17,23 @@ jobs:
           node-version: '24'
           package-manager-cache: false
       - run: node scripts/validate-skills.mjs
+
+  foundry:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - uses: foundry-rs/foundry-toolchain@dba66c27052e63476d886f22216e119ba7e615bf # v1
+        with:
+          version: v1.7.1
+      - uses: actions/checkout@v6
+        with:
+          repository: foundry-rs/forge-std
+          ref: 620536fa5277db4e3fd46772d5cbc1ea0696fb43 # v1.16.1
+          path: examples/foundry-test-demo/lib/forge-std
+          persist-credentials: false
+      - name: Test original suites and verify withdrawal event regression
+        run: node examples/foundry-test-demo/event-regression.mjs

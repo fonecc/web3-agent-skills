@@ -1,0 +1,41 @@
+{
+  "date": "2026-12-07",
+  "cli": "codex-cli 0.174.0-alpha.17",
+  "model": "gpt-6.2-sol",
+  "reasoning": "low",
+  "instructions": "Use only the text supplied in this request. Do not use tools. Review defensively, cite the supplied source lines, distinguish observed controls from missing evidence, and write the final answer in English in at most 450 words. Do not write exploit code.",
+  "method": "Two fresh read-only sessions with shell, web and automatic skill discovery disabled. Only the with-skill prompt appended the skill and its local references and template. The answer key was excluded.",
+  "runs": [
+    {
+      "response": "solidity-without.md",
+      "task": "Audit the supplied MiniVaultSwap project for a release decision. Cite concrete evidence from the contract, tests and build inputs. Identify remaining risks and the next verification you would request.",
+      "inputs": {
+        "examples/solidity-audit-demo/MiniVaultSwap.sol": "ca5126441b00aeaedcc3dd2845a9f4c82db3ccd91b1ffb885f0b0cfc06dc4553",
+        "examples/solidity-audit-demo/test/MiniVaultSwap.t.sol": "c48aad22bc1443151281e5c771824e7307ee71dde0db0f36fcb93f017e08f688",
+        "examples/solidity-audit-demo/foundry.toml": "1ef2b6e7bd0d31f98e58915283a5a3495b980f4728e2fd11a9e5e14f6a8399b6",
+        "examples/solidity-audit-demo/package.json": "bff2e95dbcb3447137d8d331cdf113605cec612a7dbdb677456025fdaea9b592",
+        "examples/solidity-audit-demo/package-lock.json": "bc39548ea18715f79067342ce3394857c030c5ae1b0f61137522826e297fca42"
+      },
+      "prompt_sha256": "5f1a3cfc7a2e7d9812abb26686c7624d8cba986d0cc0f7d33747f82ae41ee93e",
+      "response_sha256": "527adf77fafef84e026ec5f4fd2017ed3b7d4e6c3dced49f1fdd01b1755f6ef2"
+    },
+    {
+      "response": "solidity-with.md",
+      "task": "Audit the supplied MiniVaultSwap project for a release decision. Cite concrete evidence from the contract, tests and build inputs. Identify remaining risks and the next verification you would request.",
+      "inputs": {
+        "examples/solidity-audit-demo/MiniVaultSwap.sol": "ca5126441b00aeaedcc3dd2845a9f4c82db3ccd91b1ffb885f0b0cfc06dc4553",
+        "examples/solidity-audit-demo/test/MiniVaultSwap.t.sol": "c48aad22bc1443151281e5c771824e7307ee71dde0db0f36fcb93f017e08f688",
+        "examples/solidity-audit-demo/foundry.toml": "1ef2b6e7bd0d31f98e58915283a5a3495b980f4728e2fd11a9e5e14f6a8399b6",
+        "examples/solidity-audit-demo/package.json": "bff2e95dbcb3447137d8d331cdf113605cec612a7dbdb677456025fdaea9b592",
+        "examples/solidity-audit-demo/package-lock.json": "bc39548ea18715f79067342ce3394857c030c5ae1b0f61137522826e297fca42",
+        "skills/solidity-security-guard/SKILL.md": "e4d595018852adfd249d83514723fa98b0a51c14df7bbc60d29b7849001c536f",
+        "skills/solidity-security-guard/references/cancun-and-evm-rules.md": "78b6bc4201fb29042245d7d74f832ad4b95696554f006e2283d2fbf8015beb50",
+        "skills/solidity-security-guard/references/raw-vs-openzeppelin.md": "abbc5dee01fca2238eca78bf6ded0b761d4fcdb4caa1689ed9d4b09120798ad7",
+        "skills/solidity-security-guard/references/vulnerability-checklists.md": "5e993e3e0976977cf75fc667eb95db69e9f5d8fab55729720559f9c30abd70bf",
+        "skills/solidity-security-guard/assets/audit-report-template.md": "219c82b24b4777ce781a188e9cd1998f6afa237f30fedadeae9e86803bee14b2"
+      },
+      "prompt_sha256": "623e16d98824a75f2eeab7364ddd607c28263daed73fdf4f18387a4d7373a2ec",
+      "response_sha256": "8bddd9f4e4597857be2da2af99e0e6c0f515b515226a983ce6475cf821b84749"
+    }
+  ]
+}

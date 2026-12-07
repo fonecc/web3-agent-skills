@@ -178,3 +178,15 @@ show_metrics = true
 
 - [Foundry invariant testing](https://www.getfoundry.sh/guides/invariant-testing/) · [Foundry testing configuration](https://www.getfoundry.sh/config/reference/testing)
 - [Forge Std bound](https://www.getfoundry.sh/reference/forge-std/bound/) · [Foundry assume](https://www.getfoundry.sh/reference/cheatcodes/assume/) · [Foundry warp](https://www.getfoundry.sh/reference/cheatcodes/warp/)
+
+## When an arithmetic property needs a bounded symbolic check
+
+Start with the normal Forge suite. If sampling leaves a material arithmetic question open, isolate the same production helper and express the postcondition against an independent mathematical model. Record the tool version, exact invocation, input widths and ranges, preconditions, loop/call bounds, and solver timeout alongside the result.
+
+For example, consider a downward-rounded quote `q = floor(amount × rate / 10^18)`. Restrict both unsigned inputs to `[0, 2^96 − 1]`. Their product fits in 192 bits, so a 256-bit test oracle can check both inequalities without wrapping:
+
+```text
+q × 10^18 ≤ amount × rate < (q + 1) × 10^18
+```
+
+Use mathematical integers or widened arithmetic for the assertion if `q` itself can be outside the expected range. Check that the helper returns successfully for every admitted input. Keep division by zero, larger operands, state changes and unsupported external calls explicit in the coverage limits. Save a concrete failing input as a Forge regression. Report a timeout or unexplored path as unresolved. Only claim the property for the explored domain.

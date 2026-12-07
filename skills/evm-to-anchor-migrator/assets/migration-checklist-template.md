@@ -16,6 +16,18 @@
 | --- | --- | --- | --- | --- |
 | [function or flow] | [instruction] | [authorization and required accounts] | [mutations, settlement, errors or events] | [new account graph, changed behavior, IDL] |
 
+### Client and indexer compatibility
+
+| Instruction and direction | Generated IDL or client version | Independent expected instruction | Local transaction evidence |
+| --- | --- | --- | --- |
+| [entry point and branch] | [program ID, discriminator, typed arguments] | [ordered account keys and signer/writable flags before message compilation, encoded data] | [signers, destination, postconditions and result] |
+
+| EVM event and fields | Anchor event or successful instruction | How the consumer recovers each field | Consumer change or open gap |
+| --- | --- | --- | --- |
+| [event signature] | [event or instruction and state transition] | [authority, units and observed amount including fees or surplus] | [decoder, version, and test evidence] |
+
+Record any account-wrapper difference separately from its runtime impact. Identify which payer and owner types were actually tested and which still need a transaction fixture.
+
 ## PDA Seeds
 
 | Account | Domain and version | Seed components and encoding | Deriving program ID | Canonical bump source | Lifecycle and closure |

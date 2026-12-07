@@ -153,7 +153,7 @@ Settle against refreshed state and define what happens if the user's lower or up
 - Assert max-capacity serialization, repeated valid operations, bounded growth, rent behavior, and rollback of partial transitions.
 - For settlement, assert net token movements and claims after CPI and confirm the accounting units used by the check.
 - Measure compute, stack warnings, and transaction account limits under realistic worst-case inputs on the target build.
-- Validate the generated IDL and client account ordering when either changes.
+- Compare instructions built from the generated IDL with a known-good transaction before key merging. Verify account order, signer/writable flags and instruction data for each settlement direction.
 - Record command, target version, observed outcome, and evidence for each gate. Mark unavailable source, tools, or execution evidence as unverified.
 
 ### Match the check to the claim

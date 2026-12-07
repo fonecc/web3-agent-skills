@@ -1,0 +1,9 @@
+[workspace]
+members = ["."]
+
+[provider]
+cluster = "localnet"
+wallet = "~/.config/solana/id.json"
+
+[features]
+resolution = false

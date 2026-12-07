@@ -87,6 +87,8 @@ contract VaultTemplateHandler is Test {
 
     uint256 public ghostDeposited;
     uint256 public ghostWithdrawn;
+    uint256 public depositAttempts;
+    uint256 public withdrawAttempts;
     uint256 public depositCount;
     uint256 public withdrawCount;
     uint256 public skippedDeposits;
@@ -103,6 +105,7 @@ contract VaultTemplateHandler is Test {
     }
 
     function deposit(uint256 actorSeed, uint256 rawAmount) external {
+        ++depositAttempts;
         (address actor, uint256 available) = _selectEligibleActor(actorSeed, false);
         if (available == 0) {
             ++skippedDeposits;
@@ -128,6 +131,7 @@ contract VaultTemplateHandler is Test {
     }
 
     function withdraw(uint256 actorSeed, uint256 rawAmount) external {
+        ++withdrawAttempts;
         (address actor, uint256 available) = _selectEligibleActor(actorSeed, true);
         if (available == 0) {
             ++skippedWithdrawals;
@@ -221,6 +225,8 @@ contract VaultInvariantTemplateTest is Test {
             sumClaims += vault.claimOf(actors[i]);
         }
 
+        assertEq(handler.depositAttempts(), handler.depositCount() + handler.skippedDeposits(), "deposit attempts");
+        assertEq(handler.withdrawAttempts(), handler.withdrawCount() + handler.skippedWithdrawals(), "withdraw attempts");
         uint256 deposits = handler.ghostDeposited();
         uint256 withdrawals = handler.ghostWithdrawn();
         assertGe(deposits, withdrawals, "ghost withdrawals within deposits");

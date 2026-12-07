@@ -1,6 +1,22 @@
 # Simple Savings Test Comparison
 
-The two suites target the same [SimpleSavings](SimpleSavings.sol) contract. Compare their assertions in about 30 seconds or run both suites with Foundry and Solidity 0.8.24.
+## First run
+
+From the checkout root, run the event comparison with Node.js 24, Git and Foundry 1.7.1:
+
+```sh
+node examples/foundry-test-demo/event-regression.mjs
+```
+
+The runner builds the original [SimpleSavings](SimpleSavings.sol) with Solidity 0.8.24, then changes the withdrawal event amount to zero in a temporary copy. It reuses a local forge-std installation or fetches v1.16.1. A successful run prints three results:
+
+1. All 12 original tests pass. For each selector the runner prints attempts, successful state changes and skips over 32 runs of depth 32. It excludes the setup deposit and checks both totals against Forge’s own selector counts. A deterministic test exercises both skip branches even if a random run misses one.
+2. Both weak tests still pass with the incorrect event amount.
+3. The hardened withdrawal test reports a log data mismatch between the expected amount and zero.
+
+The runner checks the failing test's identity and reason before returning success. CI executes this same command on pushes and pull requests.
+
+## Run the original suites individually
 
 ```sh
 cd examples/foundry-test-demo
