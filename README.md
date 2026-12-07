@@ -16,6 +16,8 @@ Run this from your project root. The [skills.sh CLI](https://skills.sh/) detects
 npx skills add fonecc/web3-agent-skills
 ```
 
+[![Foundry benchmark replay: both weak tests pass after the withdrawal event changes. The hardened test expects 2 ETH and catches the emitted 0 ETH.](assets/withdrawal-event.gif)](examples/foundry-test-demo/README.md)
+
 <details>
 <summary>Claude Code Plugin Marketplace</summary>
 

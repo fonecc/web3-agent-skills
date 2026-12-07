@@ -16,6 +16,8 @@
 npx skills add fonecc/web3-agent-skills
 ```
 
+[![Foundry 基准回放：改错提现事件后，两项弱测试仍然通过。强化测试捕获金额错误，预期 2 ETH，实际记录 0 ETH。](assets/withdrawal-event.gif)](examples/foundry-test-demo/README.md)
+
 <details>
 <summary>Claude Code 插件市场</summary>
 
