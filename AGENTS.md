@@ -18,12 +18,12 @@
 node scripts/validate-skills.mjs
 ```
 
-Step 1 仅建立目录骨架，校验器预期报告三个目录缺少 `SKILL.md`。填入技能内容后，在提交前修复全部校验错误。
+校验覆盖技能入口、触发评估集和示例必备文件。提交前修复全部校验错误。
 
-## 发布前替换占位符
+## 发布元数据
 
-将 `.claude-plugin/plugin.json` 的 `author.name` 和 `.claude-plugin/marketplace.json` 的 `owner.name` 中的 `<GITHUB_USERNAME>` 替换为实际的 GitHub 用户名或组织名。将 `LICENSE` 中的占位符替换为实际版权持有人。发布后，安装命令中的 `<GITHUB_USERNAME>` 使用同一个 GitHub 仓库所有者。
+发布目标为 `fonecc/web3-agent-skills`。插件 `author.name`、市场 `owner.name` 和两份 README 的安装命令应与 GitHub 仓库所有者一致。`LICENSE` 记录版权持有人。
 
 ```text
-npx skills add <GITHUB_USERNAME>/web3-agent-skills
+npx skills add fonecc/web3-agent-skills
 ```
