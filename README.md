@@ -62,7 +62,7 @@ cp -R ../web3-agent-skills/skills/. "$destination"/
 
 ## Why It Works
 
-The scores below use the v1.0.0 inputs, with one source-only Codex review per arm and example. Each pair received the same numbered code and question. The treatment also received its skill and supporting files. The two security fixtures contain existing protections. The rubric rewards evidence and deducts points for reporting an implemented protection as missing. [Six full responses, rubric and scores](evals/paired/README.md)
+The scores below use inputs from commit `2ef2ca6`, with one source-only Codex review per arm and example. Each pair received the same numbered code and question. The treatment also received its skill and supporting files. The two security fixtures contain existing protections. The rubric rewards evidence and deducts points for reporting an implemented protection as missing. [Six full responses, rubric and scores](evals/paired/README.md)
 
 | Example | Without Skill | With Skill |
 | --- | --- | --- |
@@ -89,7 +89,7 @@ flowchart LR
     S -->|As needed| R["references/ and assets/"]
 ```
 
-Discovery reads the name and description. A matching skill loads its entry point, and the agent opens only references and templates relevant to the task. Each entry point in v1.0.0 has 258 body lines. [Agent Skills specification](https://agentskills.io/specification)
+Discovery reads the name and description. A matching skill loads its entry point, and the agent opens only references and templates relevant to the task. The three skill entry points span 258–259 body lines. [Agent Skills specification](https://agentskills.io/specification)
 
 ## Try It on Built-in Benchmarks
 

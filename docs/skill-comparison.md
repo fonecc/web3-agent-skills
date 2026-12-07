@@ -18,4 +18,4 @@ This snapshot covers five public skills relevant to contract review, Anchor migr
 | Anchor client compatibility | The [local transaction test](../examples/anchor-migration-demo/tests/settlement.py) compares the generated IDL with the independently specified ABI before signing release and refund. | Compare ordered account roles, privileges and instruction bytes. Use the [event mapping](../examples/anchor-migration-demo/EXPECTED_REVIEW.md) to translate the two EVM events into indexer inputs. |
 | Foundry handler coverage | The [demo runner](../examples/foundry-test-demo/event-regression.mjs) reports attempts, successful transitions and skips for each selector. | Reconcile handler totals with Forge across every run. If an arithmetic property needs additional evidence, the [optional symbolic guidance](../skills/foundry-test-patterns/references/fuzz-and-invariant-patterns.md) specifies the domain, bounds and unresolved cases. |
 
-The [paired review scores](../evals/paired/README.md) describe the v1.0.0 inputs recorded before these changes.
+The [paired review scores](../evals/paired/README.md) describe the inputs from commit `2ef2ca6` recorded before these changes.

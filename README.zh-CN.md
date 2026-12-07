@@ -62,7 +62,7 @@ cp -R ../web3-agent-skills/skills/. "$destination"/
 
 ## 为什么有效
 
-下表使用 v1.0.0 的源码和技能内容，每个示例做了一组 Codex 只读评审。两组收到相同的带行号源码和问题，实验组额外收到对应 Skill 及其参考材料。两个安全示例均已加固。评分认可有代码依据的结论，把已有防护误报为缺失会单独扣分。[六份完整输出、评分规则及逐项得分](evals/paired/README.md)
+下表使用 提交 `2ef2ca6` 的源码和技能内容，每个示例做了一组 Codex 只读评审。两组收到相同的带行号源码和问题，实验组额外收到对应 Skill 及其参考材料。两个安全示例均已加固。评分认可有代码依据的结论，把已有防护误报为缺失会单独扣分。[六份完整输出、评分规则及逐项得分](evals/paired/README.md)
 
 | 示例 | 无 Skill | 加载 Skill |
 | --- | --- | --- |
@@ -89,7 +89,7 @@ flowchart LR
     S -->|按需打开| R["references/ 和 assets/"]
 ```
 
-发现技能时读取名称和描述。任务匹配后才加载对应入口，再按需打开参考资料与模板。v1.0.0 的三个技能入口正文均为 258 行。[Agent Skills 规范](https://agentskills.io/specification)
+发现技能时读取名称和描述。任务匹配后才加载对应入口，再按需打开参考资料与模板。三个技能入口正文为 258 至 259 行。[Agent Skills 规范](https://agentskills.io/specification)
 
 ## 试跑内置示例
 
