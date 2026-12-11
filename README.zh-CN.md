@@ -2,19 +2,22 @@
 
 [English](README.md)
 
-**面向 Solidity、Solana Anchor 和 Foundry 的 Agent Skills。**
+让编程 Agent 帮你审计 Solidity 合约、迁移到 Solana Anchor、编写 Foundry 测试。
 
 [![Claude Code、Cursor、Codex、Antigravity、Agent Skills Standard、MIT License](assets/compatibility.svg)](https://github.com/vercel-labs/skills/blob/main/docs/agents.md)
 
-为 AI 编码 Agent 提供经过样例验证的 Web3 智能合约审计、EVM 到 Solana Anchor 迁移和 Foundry 测试技能。
+## 快速上手
 
-## 快速安装
+1. **安装**　在项目根目录运行以下命令。如提示选择技能，请勾选 `foundry-test-patterns`。
 
-从项目根目录运行。[skills.sh CLI](https://skills.sh/) 会检测 Agent，并可能自动选择安装目标。如果想先试跑示例，可以直接从[克隆示例仓库](#试跑内置示例)开始。
+   ```sh
+   npx skills add fonecc/web3-agent-skills
+   ```
 
-```sh
-npx skills add fonecc/web3-agent-skills
-```
+2. **新开 Agent 对话**　“用 foundry-test-patterns 写一条断言，验证 `vault.withdraw(0)` 抛出的 `SimpleSavings.ZeroAmount()` 来自金库合约。”
+3. **核对结果**　回答中应包含 `vm.expectRevert(SimpleSavings.ZeroAmount.selector, address(vault));`。[查看完整测试](examples/foundry-test-demo/HardenedSuite.t.sol#L96-L103)
+
+[复现下图的事件回归测试](#试跑内置示例) · [skills.sh 安装选项](https://skills.sh/docs/cli)
 
 [![Foundry 基准回放：改错提现事件后，两项弱测试仍然通过。强化测试捕获金额错误，预期 2 ETH，实际记录 0 ETH。](assets/withdrawal-event.gif)](examples/foundry-test-demo/README.md)
 

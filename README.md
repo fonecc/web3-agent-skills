@@ -2,19 +2,22 @@
 
 [简体中文](README.zh-CN.md)
 
-**Agent Skills for Solidity, Solana Anchor, and Foundry.**
+Battle-tested Web3 smart contract auditing, EVM-to-Solana Anchor migration, and Foundry testing skills for AI coding agents.
 
 [![Claude Code, Cursor, Codex, Antigravity, Agent Skills Standard, MIT License](assets/compatibility.svg)](https://github.com/vercel-labs/skills/blob/main/docs/agents.md)
 
-Battle-tested Web3 smart contract auditing, EVM-to-Solana Anchor migration, and Foundry testing skills for AI coding agents.
+## Quick start
 
-## Quick Install
+1. **Install** from your project root. Include `foundry-test-patterns` if prompted.
 
-Run this from your project root. The [skills.sh CLI](https://skills.sh/) detects the agent and may select its installation target automatically. To try the examples first, start with the [benchmark checkout](#try-it-on-built-in-benchmarks).
+   ```sh
+   npx skills add fonecc/web3-agent-skills
+   ```
 
-```sh
-npx skills add fonecc/web3-agent-skills
-```
+2. **Ask in a new agent chat** “Use foundry-test-patterns to assert that `vault.withdraw(0)` reverts with `SimpleSavings.ZeroAmount()` from the vault.”
+3. **Check the answer** for `vm.expectRevert(SimpleSavings.ZeroAmount.selector, address(vault));` [See the full test](examples/foundry-test-demo/HardenedSuite.t.sol#L96-L103).
+
+[Run the event regression shown below](#try-it-on-built-in-benchmarks) · [Installation options on skills.sh](https://skills.sh/docs/cli)
 
 [![Foundry benchmark replay: both weak tests pass after the withdrawal event changes. The hardened test expects 2 ETH and catches the emitted 0 ETH.](assets/withdrawal-event.gif)](examples/foundry-test-demo/README.md)
 
