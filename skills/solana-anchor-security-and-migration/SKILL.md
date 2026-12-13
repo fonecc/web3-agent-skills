@@ -4,7 +4,7 @@ description: Scopes and performs Solana Anchor security reviews and designs Anch
 license: MIT
 metadata:
   author: "0xF1"
-  version: "1.0.0"
+  version: "2.0.0"
   tags: "solana, anchor, rust, migration, evm, pda, cpi, token-2022, security"
 ---
 

@@ -4,7 +4,7 @@ description: Builds compile-ready Solidity tests with explicit coverage, precise
 license: MIT
 metadata:
   author: "0xF1"
-  version: "1.0.0"
+  version: "2.0.0"
   tags: "foundry, forge, solidity, unit-testing, fuzzing, invariants, fork-testing, coverage"
 ---
 
