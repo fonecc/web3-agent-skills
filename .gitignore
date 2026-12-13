@@ -34,7 +34,20 @@ coverage/
 *.tsbuildinfo
 *.log
 
+# Python 评估脚本与示例的本地环境
+.venv/
+__pycache__/
+*.py[co]
+
+# 本地复跑结果与原始调用记录（保留 evals/ 中归档的 JSON 和 Markdown）
+/trigger-results*.json
+solidity-*.jsonl
+anchor-*.jsonl
+foundry-*.jsonl
+handler-metrics.jsonl
+
 # Foundry、Rust 与 Anchor 生成的文件
+/examples/foundry-test-demo/lib/forge-std/
 out/
 cache/
 broadcast/

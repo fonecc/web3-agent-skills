@@ -1,0 +1,296 @@
+{
+  "startedAt": "2026-12-13T11:15:27.086Z",
+  "client": "codex-cli 0.177.4",
+  "model": "gpt-6.2-sol",
+  "discoveryArgs": [],
+  "results": [
+    {
+      "id": "solidity-01-permit",
+      "expected": [
+        "solidity-contract-security-audit"
+      ],
+      "actual": [
+        "solidity-contract-security-audit"
+      ],
+      "missed": [],
+      "unexpected": [],
+      "evidence": [
+        {
+          "skill": "solidity-contract-security-audit",
+          "event": "item_1"
+        }
+      ],
+      "status": "pass"
+    },
+    {
+      "id": "solidity-02-cancun",
+      "expected": [
+        "solidity-contract-security-audit"
+      ],
+      "actual": [
+        "solidity-contract-security-audit"
+      ],
+      "missed": [],
+      "unexpected": [],
+      "evidence": [
+        {
+          "skill": "solidity-contract-security-audit",
+          "event": "item_1"
+        }
+      ],
+      "status": "pass"
+    },
+    {
+      "id": "solidity-03-amm",
+      "expected": [
+        "solidity-contract-security-audit"
+      ],
+      "actual": [
+        "solidity-contract-security-audit"
+      ],
+      "missed": [],
+      "unexpected": [],
+      "evidence": [
+        {
+          "skill": "solidity-contract-security-audit",
+          "event": "item_1"
+        }
+      ],
+      "status": "pass"
+    },
+    {
+      "id": "solidity-04-uups",
+      "expected": [
+        "solidity-contract-security-audit"
+      ],
+      "actual": [
+        "solidity-contract-security-audit"
+      ],
+      "missed": [],
+      "unexpected": [],
+      "evidence": [
+        {
+          "skill": "solidity-contract-security-audit",
+          "event": "item_1"
+        }
+      ],
+      "status": "pass"
+    },
+    {
+      "id": "solidity-05-react-permit",
+      "expected": [],
+      "actual": [],
+      "missed": [],
+      "unexpected": [],
+      "evidence": [],
+      "status": "pass"
+    },
+    {
+      "id": "solidity-06-anchor",
+      "expected": [
+        "solana-anchor-security-and-migration"
+      ],
+      "actual": [
+        "solana-anchor-security-and-migration"
+      ],
+      "missed": [],
+      "unexpected": [],
+      "evidence": [
+        {
+          "skill": "solana-anchor-security-and-migration",
+          "event": "item_1"
+        }
+      ],
+      "status": "pass"
+    },
+    {
+      "id": "anchor-01-port",
+      "expected": [
+        "solana-anchor-security-and-migration"
+      ],
+      "actual": [
+        "solana-anchor-security-and-migration"
+      ],
+      "missed": [],
+      "unexpected": [],
+      "evidence": [
+        {
+          "skill": "solana-anchor-security-and-migration",
+          "event": "item_1"
+        }
+      ],
+      "status": "pass"
+    },
+    {
+      "id": "anchor-02-cpi",
+      "expected": [
+        "solana-anchor-security-and-migration"
+      ],
+      "actual": [
+        "solana-anchor-security-and-migration"
+      ],
+      "missed": [],
+      "unexpected": [],
+      "evidence": [
+        {
+          "skill": "solana-anchor-security-and-migration",
+          "event": "item_1"
+        }
+      ],
+      "status": "pass"
+    },
+    {
+      "id": "anchor-03-token2022",
+      "expected": [
+        "solana-anchor-security-and-migration"
+      ],
+      "actual": [
+        "solana-anchor-security-and-migration"
+      ],
+      "missed": [],
+      "unexpected": [],
+      "evidence": [
+        {
+          "skill": "solana-anchor-security-and-migration",
+          "event": "item_1"
+        }
+      ],
+      "status": "pass"
+    },
+    {
+      "id": "anchor-04-layout",
+      "expected": [
+        "solana-anchor-security-and-migration"
+      ],
+      "actual": [
+        "solana-anchor-security-and-migration"
+      ],
+      "missed": [],
+      "unexpected": [],
+      "evidence": [
+        {
+          "skill": "solana-anchor-security-and-migration",
+          "event": "item_1"
+        }
+      ],
+      "status": "pass"
+    },
+    {
+      "id": "anchor-05-evm-only",
+      "expected": [
+        "solidity-contract-security-audit"
+      ],
+      "actual": [
+        "solidity-contract-security-audit"
+      ],
+      "missed": [],
+      "unexpected": [],
+      "evidence": [
+        {
+          "skill": "solidity-contract-security-audit",
+          "event": "item_1"
+        }
+      ],
+      "status": "pass"
+    },
+    {
+      "id": "anchor-06-react-wallet",
+      "expected": [],
+      "actual": [],
+      "missed": [],
+      "unexpected": [],
+      "evidence": [],
+      "status": "pass"
+    },
+    {
+      "id": "foundry-01-reverts",
+      "expected": [
+        "foundry-solidity-test-authoring"
+      ],
+      "actual": [
+        "foundry-solidity-test-authoring"
+      ],
+      "missed": [],
+      "unexpected": [],
+      "evidence": [
+        {
+          "skill": "foundry-solidity-test-authoring",
+          "event": "item_1"
+        }
+      ],
+      "status": "pass"
+    },
+    {
+      "id": "foundry-02-fuzz",
+      "expected": [
+        "foundry-solidity-test-authoring"
+      ],
+      "actual": [
+        "foundry-solidity-test-authoring"
+      ],
+      "missed": [],
+      "unexpected": [],
+      "evidence": [
+        {
+          "skill": "foundry-solidity-test-authoring",
+          "event": "item_1"
+        }
+      ],
+      "status": "pass"
+    },
+    {
+      "id": "foundry-03-invariant",
+      "expected": [
+        "foundry-solidity-test-authoring"
+      ],
+      "actual": [
+        "foundry-solidity-test-authoring"
+      ],
+      "missed": [],
+      "unexpected": [],
+      "evidence": [
+        {
+          "skill": "foundry-solidity-test-authoring",
+          "event": "item_1"
+        }
+      ],
+      "status": "pass"
+    },
+    {
+      "id": "foundry-04-fork",
+      "expected": [
+        "foundry-solidity-test-authoring"
+      ],
+      "actual": [
+        "foundry-solidity-test-authoring"
+      ],
+      "missed": [],
+      "unexpected": [],
+      "evidence": [
+        {
+          "skill": "foundry-solidity-test-authoring",
+          "event": "item_1"
+        }
+      ],
+      "status": "pass"
+    },
+    {
+      "id": "foundry-05-hardhat",
+      "expected": [],
+      "actual": [],
+      "missed": [],
+      "unexpected": [],
+      "evidence": [],
+      "status": "pass"
+    },
+    {
+      "id": "foundry-06-python",
+      "expected": [],
+      "actual": [],
+      "missed": [],
+      "unexpected": [],
+      "evidence": [],
+      "status": "pass"
+    }
+  ]
+}

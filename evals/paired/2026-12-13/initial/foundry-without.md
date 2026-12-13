@@ -1,0 +1,12 @@
+The highest-value next test is **failed-payout rollback**. `withdraw` reduces the caller’s claim and `totalSavings` before making an external payment. The hardened suite checks successful payments and validation failures, leaving the `PayoutFailed` branch and rollback unverified. (SimpleSavings.sol:25–35, HardenedSuite.t.sol:90–143)
+
+### Suite comparison
+
+- **WeakBaseline** checks one depositor’s credited balance and accepts any revert from a withdrawal on a fresh vault. It leaves successful withdrawal, payout amounts, aggregate accounting, events, and the exact revert reason unverified. (WeakBaseline.t.sol:11–26)
+- **HardenedSuite** checks the event emitter, indexed account, and amount, along with native balances and per-account and aggregate claim deltas. It covers zero amounts, the cap boundary, above-cap rejection, and an unfunded caller while another saver has funds. Its fuzz test varies a valid deposit and withdrawal for one actor. The stateful suite generates valid operations for two funded addresses, checks accounting and conservation, and drains both positions after each campaign. These checks are present in the source. Runtime results and campaign metrics were not supplied. (HardenedSuite.t.sol:20–59, 68–143, 162–194, 202–215, 240–289)
+
+### Next tests, in priority order
+
+1. **Rejected payout and recovery.** Fund a contract saver whose receiver can reject payment. Check the exact `PayoutFailed` error, unchanged receiver and vault balances, unchanged individual and aggregate claims, and no committed `Withdrawn` event. Enable receipt and verify the saver can then withdraw the same amount. (SimpleSavings.sol:9, 25–35, HardenedSuite.t.sol:54–59)
+2. **Accounting visible during a successful callback.** Have a contract receiver record its claim and `totalSavings` during receipt. Assert that both already reflect the withdrawal and that an independently funded saver’s claim remains intact. Existing helpers observe state before and after the call. (SimpleSavings.sol:28–35, HardenedSuite.t.sol:39–51, 68–74, 202–206)
+3. **Pin the documented cap and check a nonzero shortfall.** Assert `MAX_WITHDRAWAL()` equals `2 ether`, then use that independent expectation at the boundary. Add a below-cap withdrawal request against a smaller, positive claim and verify the exact `InsufficientSavings(requested, available)` payload and unchanged state. The current boundary tests derive their limit from the vault, and the existing shortfall test expects zero available. (SimpleSavings.sol:14, 25–29, HardenedSuite.t.sol:68–75, 90–94, 105–127)

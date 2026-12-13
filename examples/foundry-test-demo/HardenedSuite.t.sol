@@ -194,8 +194,7 @@ contract SavingsHandler is SavingsChecks {
     }
 }
 
-contract SavingsInvariantSuite is Test {
-    SimpleSavings internal vault;
+contract SavingsInvariantSuite is SavingsChecks {
     SavingsHandler internal handler;
     address[2] internal actors;
     uint256 internal initialFunds;
@@ -235,10 +234,30 @@ contract SavingsInvariantSuite is Test {
         assertEq(handler.skippedDeposits(), 1);
         assertEq(handler.ghostDeposited(), initialFunds + 1 ether);
         _assertAccounting();
+        _assertExit();
     }
 
-    // The demo runner collects one record per campaign run in its temporary workspace.
+    function _assertExit() private {
+        // Exit through the vault directly so generated action counts stay unchanged.
+        uint256 limit = vault.MAX_WITHDRAWAL();
+        assertGt(limit, 0, "positive withdrawal cap");
+        for (uint256 i; i < actors.length; ++i) {
+            address actor = actors[i];
+            uint256 remaining = vault.savings(actor);
+            while (remaining != 0) {
+                uint256 amount = remaining < limit ? remaining : limit;
+                _withdraw(actor, amount);
+                remaining -= amount;
+            }
+            assertEq(vault.savings(actor), 0, "claim cleared");
+        }
+        assertEq(vault.totalSavings(), 0, "all positions closed");
+        assertEq(address(vault).balance, 0, "no assets stranded");
+    }
+
     function afterInvariant() public {
+        _assertExit();
+        // The demo runner collects one record per campaign run in its temporary workspace.
         if (!vm.envOr("SAVINGS_REPORT_METRICS", false)) return;
         string memory key = "handler";
         // Exclude the single successful setup deposit from campaign traffic.

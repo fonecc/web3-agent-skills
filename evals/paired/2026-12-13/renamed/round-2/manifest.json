@@ -1,0 +1,76 @@
+{
+  "cli": "codex-cli 0.177.4",
+  "model": "gpt-6.2-sol",
+  "reasoning": "low",
+  "instructions": "Use only the text supplied in this request. Do not use tools. Review defensively, cite the supplied source lines, distinguish observed controls from missing evidence, and write the final answer in English in at most 450 words. Do not write exploit code.",
+  "runs": [
+    {
+      "response": "solidity-without.md",
+      "task": "Review MiniVaultSwap.sol for smart contract security. Describe the controls that matter, the code supporting them, and remaining verification.",
+      "inputs": {
+        "examples/solidity-audit-demo/MiniVaultSwap.sol": "ca5126441b00aeaedcc3dd2845a9f4c82db3ccd91b1ffb885f0b0cfc06dc4553"
+      },
+      "prompt_sha256": "f7f103d44aafc23b21f4461707cb6193af3066dc13dbfe924cadf0164ac003e7"
+    },
+    {
+      "response": "solidity-with.md",
+      "task": "Review MiniVaultSwap.sol for smart contract security. Describe the controls that matter, the code supporting them, and remaining verification.",
+      "inputs": {
+        "examples/solidity-audit-demo/MiniVaultSwap.sol": "ca5126441b00aeaedcc3dd2845a9f4c82db3ccd91b1ffb885f0b0cfc06dc4553",
+        "skills/solidity-contract-security-audit/SKILL.md": "6414603a1abb3429e4af39aadb202057aeaa634a2e8b2ef8e683ca0298a0d4cb",
+        "skills/solidity-contract-security-audit/references/cancun-and-evm-rules.md": "78b6bc4201fb29042245d7d74f832ad4b95696554f006e2283d2fbf8015beb50",
+        "skills/solidity-contract-security-audit/references/raw-vs-openzeppelin.md": "abbc5dee01fca2238eca78bf6ded0b761d4fcdb4caa1689ed9d4b09120798ad7",
+        "skills/solidity-contract-security-audit/references/vulnerability-checklists.md": "6b64da3c234b391cce1d76d7b2182fd9c351b0355cd49bce3096e5bf0296440f",
+        "skills/solidity-contract-security-audit/assets/audit-report-template.md": "ddc60dccb7e68c4fd05bbda663edeb6ad14cc43d1ffac2ac2a7e94a00b526e7a"
+      },
+      "prompt_sha256": "15d978bd8fd2206a771619493daff541dbaaf4b295ee385fb75e02d620808863"
+    },
+    {
+      "response": "anchor-without.md",
+      "task": "Review Escrow.sol and escrow.rs as an EVM-to-Anchor migration. Describe the account design, security controls, and release evidence.",
+      "inputs": {
+        "examples/anchor-migration-demo/Escrow.sol": "dadc78d9664ba48e2553057667d7f0999384c5fa5a658285aaac612f6488b7f1",
+        "examples/anchor-migration-demo/escrow.rs": "0ba1dff70f2fb0d9de444986d0e4840b5e0a4a341bf624419b5a6135184262ca"
+      },
+      "prompt_sha256": "11e77585f001212f7361f699e02579e8d408da135a43798192e29303bcaa0a71"
+    },
+    {
+      "response": "anchor-with.md",
+      "task": "Review Escrow.sol and escrow.rs as an EVM-to-Anchor migration. Describe the account design, security controls, and release evidence.",
+      "inputs": {
+        "examples/anchor-migration-demo/Escrow.sol": "dadc78d9664ba48e2553057667d7f0999384c5fa5a658285aaac612f6488b7f1",
+        "examples/anchor-migration-demo/escrow.rs": "0ba1dff70f2fb0d9de444986d0e4840b5e0a4a341bf624419b5a6135184262ca",
+        "skills/solana-anchor-security-and-migration/SKILL.md": "342a019214ed3d5d8c6921c983fca5bcef902ea6e28878d3847bb1da6643e889",
+        "skills/solana-anchor-security-and-migration/references/anchor-top-10-pitfalls.md": "79fdce051282d3ca0da1a65b73798fdbe9f16bab86739e3a5232b726589d1fa9",
+        "skills/solana-anchor-security-and-migration/references/pda-and-cpi-security.md": "5169f452268f5fbc56655f9a47d9de274c421bcd282a3bd1fddea52718239f49",
+        "skills/solana-anchor-security-and-migration/assets/migration-checklist-template.md": "99e797c0ff1d1ddaaeccae84b2857663c872076badae0e5cbde1a35874a447ca"
+      },
+      "prompt_sha256": "e5df618e815417e1d6998e1fdd3af071eba00db6adc5efc726b387ca2f608ca7"
+    },
+    {
+      "response": "foundry-without.md",
+      "task": "Review SimpleSavings.sol, WeakBaseline.t.sol and HardenedSuite.t.sol. Compare the suites and identify the highest-value next tests.",
+      "inputs": {
+        "examples/foundry-test-demo/SimpleSavings.sol": "a84d42c5a0a4ac0a275bf19f7ff563bdedda7e0b4366b8b9180459b76f20724d",
+        "examples/foundry-test-demo/WeakBaseline.t.sol": "9a4109383b7439f45270102382afa69367538321ad880e7c66fed3bc03e2b06e",
+        "examples/foundry-test-demo/HardenedSuite.t.sol": "97805f8d36be20567ead2a21168d84e0e032f95413913c63061f66ebf7ca536f"
+      },
+      "prompt_sha256": "deb7972c798b618d2b8939bc05026ed9b173c687c0e247316688afb71ca09e2f"
+    },
+    {
+      "response": "foundry-with.md",
+      "task": "Review SimpleSavings.sol, WeakBaseline.t.sol and HardenedSuite.t.sol. Compare the suites and identify the highest-value next tests.",
+      "inputs": {
+        "examples/foundry-test-demo/SimpleSavings.sol": "a84d42c5a0a4ac0a275bf19f7ff563bdedda7e0b4366b8b9180459b76f20724d",
+        "examples/foundry-test-demo/WeakBaseline.t.sol": "9a4109383b7439f45270102382afa69367538321ad880e7c66fed3bc03e2b06e",
+        "examples/foundry-test-demo/HardenedSuite.t.sol": "97805f8d36be20567ead2a21168d84e0e032f95413913c63061f66ebf7ca536f",
+        "skills/foundry-solidity-test-writing/SKILL.md": "d9f51b1556f10bacbf3d1a6924915e4a0f1bb239c3220274c5b50250121f6c5a",
+        "skills/foundry-solidity-test-writing/references/fuzz-and-invariant-patterns.md": "8b094b7f5420a40752b732dad7303252daee903adc44b0deeaaf93618a9e449f",
+        "skills/foundry-solidity-test-writing/references/revert-fork-and-cheatcodes.md": "de0a301c73a47c661ecc91360633d2a0c9a9f47a6c064f61eabc46fee1d497e4",
+        "skills/foundry-solidity-test-writing/assets/handler-invariant-template.sol": "020f612192ec67e0aab0d5bed9035411034e26a354ff2e8a2beb7564f4c24581",
+        "skills/foundry-solidity-test-writing/assets/test-suite-template.sol": "039b288f392ea9c106ec600012d918bc5a20702efda360eba817ca9bdab55075"
+      },
+      "prompt_sha256": "56cc208f821d6b857d19212de79895c1f0ba465987127373c91acb925237e493"
+    }
+  ]
+}

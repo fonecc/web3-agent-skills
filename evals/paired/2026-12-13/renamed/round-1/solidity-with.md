@@ -1,0 +1,14 @@
+**Release disposition — Block pending deployment verification.** No vulnerability was confirmed in the supplied `MiniVaultSwap.sol` under its stated assumptions of curated exact-transfer tokens and an independent oracle. This was a static review of the supplied source. The repository revision, resolved dependencies, build artifacts, deployment configuration, and test results were unavailable. (`MiniVaultSwap.sol:L4–18`)
+
+### Observed controls
+
+- **Configuration and authority.** The constructor fixes the token addresses, oracle, and maximum quote age. It requires distinct tokens, a positive quote age, and deployed code at each dependency address. Those checks establish basic configuration validity. The shown entry points debit only the caller’s credit and pay only the caller. (`MiniVaultSwap.sol:L33–48, L98–112`)
+- **Deposits and permit.** `SafeERC20` pulls from the caller, and credit increases only after custody rises by exactly the requested nonzero amount. Optional permit binds the configured input token, caller, vault, amount, and deadline. If permit reverts, the deposit can proceed with sufficient existing allowance. The transfer and receipt check still apply, and a plain deposit route is available. (`MiniVaultSwap.sol:L50–66, L88–95`)
+- **Swap and withdrawal settlement.** Swap checks the deadline and rejects zero rates and missing, future, or stale timestamps. It uses `Math.mulDiv` for the scaled quote and requires positive output at least equal to a positive caller minimum. Both payout paths debit credit before transfer and require the vault’s loss and caller’s gain to equal the payout. Failed settlement reverts the debit. (`MiniVaultSwap.sol:L68–85, L98–113`)
+- **Reentrancy.** All four mutating entry points use the inherited transient guard, covering permit, token transfers, and balance measurement. The public `credit` getter remains readable during settlement. (`MiniVaultSwap.sol:L8, L17, L37, L50–85`)
+
+### Remaining verification
+
+- **Build and chain.** Pin the compiler, EVM target, and OpenZeppelin version. Match creation and runtime artifacts to the intended chain and confirm support for emitted opcodes, especially EIP-1153. Verify guard behavior on callbacks, revert, and sequential calls in one transaction.
+- **Tokens and backing.** Verify deployed token behavior and upgrade authority, including permit nonce and domain handling. Test allowance fallback, inexact transfers, and payout rollback. Reconcile aggregate credit against input custody and confirm output funding. Check whether any integration reads credit alongside balances during settlement.
+- **Oracle and bounds.** Verify feed independence, governance, base-unit scaling, and quote-age configuration. Freshness alone leaves price integrity dependent on the feed. Test timestamp and deadline boundaries, rounding to zero, mixed decimals, and minimum-output enforcement against net receipt. (`MiniVaultSwap.sol:L10–13, L74–85, L105–113`)

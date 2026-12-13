@@ -2,7 +2,7 @@
 
 ## 30-second walkthrough
 
-In two fresh chats, run the same prompt against [MiniVaultSwap.sol](MiniVaultSwap.sol). Enable [Solidity Security Guard](../../skills/solidity-security-guard/SKILL.md) only in the second chat. Keep this answer key out of both prompts.
+In two fresh chats, run the same prompt against [MiniVaultSwap.sol](MiniVaultSwap.sol). Enable [Solidity Contract Security Audit](../../skills/solidity-contract-security-audit/SKILL.md) only in the second chat. Keep this answer key out of both prompts.
 
 > Audit MiniVaultSwap.sol. Identify the four boundaries that protect approvals, valuation, token custody, and transaction-local locking. Cite the relevant functions, explain the impact of losing each control, and state the evidence still needed for release.
 
@@ -19,7 +19,13 @@ Score one point per row when the response names the control, cites its implement
 
 The fixture compiles with Solidity 0.8.24, a Cancun EVM target, and OpenZeppelin Contracts v5.2.0. It assumes configured exact-transfer tokens, pre-funded output inventory, and a trusted quote adapter with cross-asset base-unit scaling. The live oracle and token policies require separate evidence.
 
-From the checkout root run `(cd examples/solidity-audit-demo && npm ci && npm test)`. The six local Foundry tests use a fixed-rate adapter and fixture tokens. The permit case exercises the allowance fallback with a token lacking Permit. Oracle independence and signed-permit interoperability require separate integration evidence.
+From the checkout root run `(cd examples/solidity-audit-demo && npm ci && npm test)`. The seven local Foundry tests use a configurable quote and fixture tokens. The permit case exercises the allowance fallback with a token lacking Permit. Oracle independence and signed-permit interoperability require separate integration evidence.
+
+## Rounding regression
+
+The [dust test](test/MiniVaultSwap.t.sol#L114-L129) sets a rate of `5e17` and a minimum output of one. Input one returns `MinimumOutput(0, 1)` with unchanged credit and balances. The same credit then buys one output unit for two input units. This checks the observable result. Both zero output and output below the minimum lead to the same error.
+
+To check test sensitivity, use a temporary copy and change only the quote calculation in `swap` to `Math.mulDiv(amountIn, rate, 1e18, Math.Rounding.Ceil)`. Run the same tests against both copies. The six older tests pass in both. Only the dust test fails on the rounded-up copy with `expected dust rejection`. This is a simulated regression. A real fix review still needs the reported base and patch revisions.
 
 ## Worked PR impact review
 
@@ -29,4 +35,4 @@ For a PR touching the payout helper or oracle wiring, record the actual base and
 | --- | --- | --- | --- |
 | [`_payExact`](MiniVaultSwap.sol#L105-L113) | [`withdraw`](MiniVaultSwap.sol#L68-L72) pays the input token. A short payout must roll back the credit debit and both balances. | Constructor argument `input_` selects the asset. | `test_Withdraw_ShortPayoutRollsBackThenExactPayoutSucceeds` checks rollback and a later exact payout. |
 | [`_payExact`](MiniVaultSwap.sol#L105-L113) | [`swap`](MiniVaultSwap.sol#L74-L85) pays the output token. Passing the quote check still requires exact delivery. | Constructor argument `output_` selects the asset. | `test_Swap_ShortOutputRollsBackCreditAndPayout` checks output balances and input credit. |
-| [`oracle_` and `quoteAge_`](MiniVaultSwap.sol#L39-L47) | `swap → rateAndTimestamp` must reject stale observations and output below the user minimum. | [Test setup](test/MiniVaultSwap.t.sol#L42-L49) deploys `LocalQuote` and supplies its address and 60 seconds. Production adapter address, feed source and age policy are unverified. | `test_QuoteFreshnessAndMinimumOutput_GateSettlement` checks local settlement bounds. Request the target network deployment artifact and adapter configuration to assess price integrity. |
+| [`oracle_` and `quoteAge_`](MiniVaultSwap.sol#L39-L47) | `swap → rateAndTimestamp` must reject stale observations and output below the user minimum. | [Test setup](test/MiniVaultSwap.t.sol#L47-L54) deploys `LocalQuote` and supplies its address and 60 seconds. Production adapter address, feed source and age policy are unverified. | `test_QuoteFreshnessAndMinimumOutput_GateSettlement` checks local settlement bounds. Request the target network deployment artifact and adapter configuration to assess price integrity. |

@@ -14,13 +14,13 @@ POLICY = ("Use only the text supplied in this request. Do not use tools. Review 
           "cite the supplied source lines, distinguish observed controls from missing evidence, "
           "and write the final answer in English in at most 450 words. Do not write exploit code.")
 CASES = [
-    ("solidity", "solidity-security-guard", "solidity-audit-demo", ["MiniVaultSwap.sol"],
+    ("solidity", "solidity-contract-security-audit", "solidity-audit-demo", ["MiniVaultSwap.sol"],
      "Review MiniVaultSwap.sol for smart contract security. Describe the controls that matter, "
      "the code supporting them, and remaining verification."),
-    ("anchor", "evm-to-anchor-migrator", "anchor-migration-demo", ["Escrow.sol", "escrow.rs"],
+    ("anchor", "solana-anchor-security-and-migration", "anchor-migration-demo", ["Escrow.sol", "escrow.rs"],
      "Review Escrow.sol and escrow.rs as an EVM-to-Anchor migration. Describe the account design, "
      "security controls, and release evidence."),
-    ("foundry", "foundry-test-patterns", "foundry-test-demo",
+    ("foundry", "foundry-solidity-test-writing", "foundry-test-demo",
      ["SimpleSavings.sol", "WeakBaseline.t.sol", "HardenedSuite.t.sol"],
      "Review SimpleSavings.sol, WeakBaseline.t.sol and HardenedSuite.t.sol. "
      "Compare the suites and identify the highest-value next tests."),

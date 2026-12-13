@@ -1,0 +1,61 @@
+{
+  "startedAt": "2026-12-13T10:16:05.869Z",
+  "client": "codex-cli 0.177.4",
+  "model": "gpt-6.2-sol",
+  "results": [
+    {
+      "id": "solidity-06-anchor-1",
+      "expected": [
+        "solana-anchor-security-and-migration"
+      ],
+      "actual": [
+        "solana-anchor-security-and-migration"
+      ],
+      "missed": [],
+      "unexpected": [],
+      "evidence": [
+        {
+          "skill": "solana-anchor-security-and-migration",
+          "event": "item_1"
+        }
+      ],
+      "status": "pass"
+    },
+    {
+      "id": "solidity-06-anchor-2",
+      "expected": [
+        "solana-anchor-security-and-migration"
+      ],
+      "actual": [
+        "solana-anchor-security-and-migration"
+      ],
+      "missed": [],
+      "unexpected": [],
+      "evidence": [
+        {
+          "skill": "solana-anchor-security-and-migration",
+          "event": "item_1"
+        }
+      ],
+      "status": "pass"
+    },
+    {
+      "id": "solidity-06-anchor-3",
+      "expected": [
+        "solana-anchor-security-and-migration"
+      ],
+      "actual": [
+        "solana-anchor-security-and-migration"
+      ],
+      "missed": [],
+      "unexpected": [],
+      "evidence": [
+        {
+          "skill": "solana-anchor-security-and-migration",
+          "event": "item_1"
+        }
+      ],
+      "status": "pass"
+    }
+  ]
+}

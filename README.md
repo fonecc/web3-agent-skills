@@ -8,13 +8,13 @@ Battle-tested Web3 smart contract auditing, EVM-to-Solana Anchor migration, and 
 
 ## Quick start
 
-1. **Install** from your project root. Include `foundry-test-patterns` if prompted.
+1. **Install** from your project root. Include `foundry-solidity-test-writing` if prompted.
 
    ```sh
    npx skills add fonecc/web3-agent-skills
    ```
 
-2. **Ask in a new agent chat** “Use foundry-test-patterns to assert that `vault.withdraw(0)` reverts with `SimpleSavings.ZeroAmount()` from the vault.”
+2. **Ask in a new agent chat** “Use foundry-solidity-test-writing to assert that `vault.withdraw(0)` reverts with `SimpleSavings.ZeroAmount()` from the vault.”
 3. **Check the answer** for `vm.expectRevert(SimpleSavings.ZeroAmount.selector, address(vault));` [See the full test](examples/foundry-test-demo/HardenedSuite.t.sol#L96-L103).
 
 [Run the event regression shown below](#try-it-on-built-in-benchmarks) · [Installation options on skills.sh](https://skills.sh/docs/cli)
@@ -37,7 +37,7 @@ Run these commands in Claude Code. [Marketplace setup](https://code.claude.com/d
 <summary>Install one skill</summary>
 
 ```sh
-npx skills add fonecc/web3-agent-skills --skill solidity-security-guard
+npx skills add fonecc/web3-agent-skills --skill solidity-contract-security-audit
 ```
 
 </details>
@@ -57,13 +57,32 @@ cp -R ../web3-agent-skills/skills/. "$destination"/
 
 ## Included Skills
 
+<details>
+<summary>Upgrading from earlier skill names</summary>
+
+When upgrading, update explicit calls and `--skill` arguments to use the new names below. For manual installs, replace the old directories to avoid duplicate discovery.
+
+| Previous name | Current name |
+| --- | --- |
+| `solidity-security-guard` | `solidity-contract-security-audit` |
+| `evm-to-anchor-migrator` | `solana-anchor-security-and-migration` |
+| `foundry-test-patterns` / `foundry-solidity-test-authoring` / `foundry-forge-solidity-test-writing` | `foundry-solidity-test-writing` |
+
+</details>
+
 | Skill | Use it for | Guardrails | Example prompt |
 | --- | --- | --- | --- |
-| [solidity-security-guard](skills/solidity-security-guard/SKILL.md) | Solidity audits and refactors across ERC20, Permit, AMMs, flash loans, and proxies | Exact token receipts, oracle and slippage bounds, Cancun compatibility, UUPS authorization, and storage layout checks | “Audit this permit-enabled vault and verify the Cancun lock and accounting.” |
-| [evm-to-anchor-migrator](skills/evm-to-anchor-migrator/SKILL.md) | Porting EVM contracts or reviewing Anchor Rust | Account architecture matrix, canonical PDA derivation, signer and owner constraints, CPI reloads, and Token-2022 policy | “Port this Solidity escrow to Anchor and map the accounts, seeds, and CPI privileges.” |
-| [foundry-test-patterns](skills/foundry-test-patterns/SKILL.md) | Unit, fuzz, invariant, and fork tests | Full revert payloads, event fields and emitter checks, bounded inputs, reachable handler actions, and pinned fork blocks | “Add exact revert tests and a stateful solvency invariant for this vault.” |
+| [solidity-contract-security-audit](skills/solidity-contract-security-audit/SKILL.md) | Solidity audits and refactors across ERC20, Permit, AMMs, flash loans, and proxies | Exact token receipts, oracle and slippage bounds, Cancun compatibility, UUPS authorization, and storage layout checks | “Audit this permit-enabled vault and verify the Cancun lock and accounting.” |
+| [solana-anchor-security-and-migration](skills/solana-anchor-security-and-migration/SKILL.md) | Porting EVM contracts or reviewing Anchor Rust | Account architecture matrix, canonical PDA derivation, signer and owner constraints, CPI reloads, and Token-2022 policy | “Port this Solidity escrow to Anchor and map the accounts, seeds, and CPI privileges.” |
+| [foundry-solidity-test-writing](skills/foundry-solidity-test-writing/SKILL.md) | Unit, fuzz, invariant, and fork tests | Full revert payloads, event fields and emitter checks, bounded inputs, reachable handler actions, and pinned fork blocks | “Add exact revert tests and a stateful solvency invariant for this vault.” |
 
 ## Why It Works
+
+**Paired reviews after renaming.** Across three rounds, the current skills scored **12/12, 11/12 and 12/12**. The same guidance under the old names scored 36/36, and the unguided reviews scored 23/36. The one missed point concerned the Anchor balance reload after settlement transfer. [Scores and all 27 answers](evals/paired/2026-12-13/renamed/README.md) · [Earlier review scores](evals/paired/2026-12-13/README.md)
+
+**Automatic selection.** With Codex CLI 0.177.4 default discovery, `foundry-solidity-test-writing` matched **18/18 in three consecutive runs**. The two previous names each scored 53/54. The current name also passed 10/10 focused trials on the Python report conversion prompt. [Name comparison and full results](evals/README.md#comparing-three-foundry-names-under-default-discovery)
+
+### Earlier comparison · December 7
 
 The scores below use inputs from commit `2ef2ca6`, with one source-only Codex review per arm and example. Each pair received the same numbered code and question. The treatment also received its skill and supporting files. The two security fixtures contain existing protections. The rubric rewards evidence and deducts points for reporting an implemented protection as missing. [Six full responses, rubric and scores](evals/paired/README.md)
 
@@ -82,7 +101,7 @@ On 2026-12-07, two fresh Codex sessions (gpt-6.2-sol) received the same release-
 + Request passing tests for real permit success, replay and insufficient allowance, nested callback rejection, multi-user custody covering aggregate credit, and settlement boundaries for quote age, expiry, mixed decimals, dust, and insufficient output reserves.
 ```
 
-Both reviews asked for quote-boundary tests. The second named mixed token decimals and dust. The fixture always returns a rate of `2e18`, so it never exercises a positive input whose calculated output rounds down to zero. [Without Skill](evals/paired/solidity-2026-12-07/solidity-without.md) · [With Skill](evals/paired/solidity-2026-12-07/solidity-with.md) · [Prompt and hashes](evals/paired/solidity-2026-12-07/manifest.json) · [Fixture rate](examples/solidity-audit-demo/test/MiniVaultSwap.t.sol#L24-L33) · [Zero-output check](examples/solidity-audit-demo/MiniVaultSwap.sol#L80-L81)
+Both reviews asked for quote-boundary tests. The second named mixed token decimals and dust. The original fixture always returned `2e18`. The new [dust test](examples/solidity-audit-demo/EXPECTED_FINDINGS.md#rounding-regression) uses `5e17` to check rejection at one input unit and settlement at two. Mixed token decimals remain untested. [Without Skill](evals/paired/solidity-2026-12-07/solidity-without.md) · [With Skill](evals/paired/solidity-2026-12-07/solidity-with.md) · [Prompt and hashes](evals/paired/solidity-2026-12-07/manifest.json) · [Original fixture rate](https://github.com/fonecc/web3-agent-skills/blob/e29d3e5acf971b99f46d553266c038a88b84b7a1/examples/solidity-audit-demo/test/MiniVaultSwap.t.sol#L24-L33) · [Zero-output check](examples/solidity-audit-demo/MiniVaultSwap.sol#L80-L81)
 
 ## Progressive Disclosure
 
@@ -92,7 +111,7 @@ flowchart LR
     S -->|As needed| R["references/ and assets/"]
 ```
 
-Discovery reads the name and description. A matching skill loads its entry point, and the agent opens only references and templates relevant to the task. The three skill entry points span 258–259 body lines. [Agent Skills specification](https://agentskills.io/specification)
+Discovery reads the name and description. A matching skill loads its entry point, and the agent opens only references and templates relevant to the task. Focused questions get direct answers. Full reviews use a report or matrix. [Comparison with related skills](docs/skill-comparison.md) · [Agent Skills specification](https://agentskills.io/specification)
 
 ## Try It on Built-in Benchmarks
 
@@ -141,9 +160,9 @@ From the checkout root, choose a command. First runs download pinned dependencie
 
 | Example | Command | What you can verify |
 | --- | --- | --- |
-| Solidity · Node.js 24, npm and Foundry | `(cd examples/solidity-audit-demo && npm ci && npm test)` | Six checks cover allowance fallback, quote bounds, exact deposits, sequential calls and short payouts through both withdrawal and swap. |
-| Anchor · stable Rust/Cargo, Anchor CLI 0.31.1, cargo-build-sbf 4.4.0 and Python 3.10+ with venv | `sh examples/anchor-migration-demo/run.sh` | Host serialization, SBF build, generated IDL checks and signed local release/refund transactions with SPL Token and rent assertions. |
-| Foundry testing · Foundry | Follow the [two-suite comparison](examples/foundry-test-demo/README.md). | Baseline and hardened suites on the same savings contract. |
+| Solidity · Node.js 24, npm and Foundry | `(cd examples/solidity-audit-demo && npm ci && npm test)` | Seven checks cover allowance fallback, quote bounds, dust rounding, exact deposits, sequential calls and short payouts on withdrawal and swap. |
+| Anchor · stable Rust/Cargo, Anchor CLI 0.31.1, cargo-build-sbf 4.4.0 and Python 3.10+ with venv | `sh examples/anchor-migration-demo/run.sh` | Host serialization, SBF build and IDL checks. Release and refund each reject the wrong signer role and destination, preserve account state and settle on valid retry. |
+| Foundry testing · Foundry | Follow the [two-suite comparison](examples/foundry-test-demo/README.md). | Baseline and hardened suites, including capped withdrawals of all remaining claims after each invariant run. |
 
 For actual skill selection, see the [Codex routing run and reproduction instructions](evals/README.md).
 

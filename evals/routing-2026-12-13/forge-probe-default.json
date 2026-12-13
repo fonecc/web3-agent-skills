@@ -1,0 +1,215 @@
+{
+  "startedAt": "2026-12-13T11:22:08.505Z",
+  "client": "codex-cli 0.177.4",
+  "model": "gpt-6.2-sol",
+  "discoveryArgs": [],
+  "results": [
+    {
+      "id": "foundry-06-python-before-1",
+      "expected": [],
+      "actual": [],
+      "missed": [],
+      "unexpected": [],
+      "evidence": [],
+      "status": "pass"
+    },
+    {
+      "id": "foundry-06-python-after-1",
+      "expected": [],
+      "actual": [],
+      "missed": [],
+      "unexpected": [],
+      "evidence": [],
+      "status": "pass"
+    },
+    {
+      "id": "foundry-06-python-after-2",
+      "expected": [],
+      "actual": [
+        "foundry-forge-solidity-test-writing"
+      ],
+      "missed": [],
+      "unexpected": [
+        "foundry-forge-solidity-test-writing"
+      ],
+      "evidence": [
+        {
+          "skill": "foundry-forge-solidity-test-writing",
+          "event": "item_1"
+        }
+      ],
+      "status": "mismatch"
+    },
+    {
+      "id": "foundry-06-python-before-2",
+      "expected": [],
+      "actual": [],
+      "missed": [],
+      "unexpected": [],
+      "evidence": [],
+      "status": "pass"
+    },
+    {
+      "id": "foundry-06-python-before-3",
+      "expected": [],
+      "actual": [],
+      "missed": [],
+      "unexpected": [],
+      "evidence": [],
+      "status": "pass"
+    },
+    {
+      "id": "foundry-06-python-after-3",
+      "expected": [],
+      "actual": [],
+      "missed": [],
+      "unexpected": [],
+      "evidence": [],
+      "status": "pass"
+    },
+    {
+      "id": "foundry-06-python-after-4",
+      "expected": [],
+      "actual": [],
+      "missed": [],
+      "unexpected": [],
+      "evidence": [],
+      "status": "pass"
+    },
+    {
+      "id": "foundry-06-python-before-4",
+      "expected": [],
+      "actual": [],
+      "missed": [],
+      "unexpected": [],
+      "evidence": [],
+      "status": "pass"
+    },
+    {
+      "id": "foundry-06-python-before-5",
+      "expected": [],
+      "actual": [],
+      "missed": [],
+      "unexpected": [],
+      "evidence": [],
+      "status": "pass"
+    },
+    {
+      "id": "foundry-06-python-after-5",
+      "expected": [],
+      "actual": [],
+      "missed": [],
+      "unexpected": [],
+      "evidence": [],
+      "status": "pass"
+    },
+    {
+      "id": "foundry-06-python-after-6",
+      "expected": [],
+      "actual": [],
+      "missed": [],
+      "unexpected": [],
+      "evidence": [],
+      "status": "pass"
+    },
+    {
+      "id": "foundry-06-python-before-6",
+      "expected": [],
+      "actual": [],
+      "missed": [],
+      "unexpected": [],
+      "evidence": [],
+      "status": "pass"
+    },
+    {
+      "id": "foundry-06-python-before-7",
+      "expected": [],
+      "actual": [],
+      "missed": [],
+      "unexpected": [],
+      "evidence": [],
+      "status": "pass"
+    },
+    {
+      "id": "foundry-06-python-after-7",
+      "expected": [],
+      "actual": [],
+      "missed": [],
+      "unexpected": [],
+      "evidence": [],
+      "status": "pass"
+    },
+    {
+      "id": "foundry-06-python-after-8",
+      "expected": [],
+      "actual": [],
+      "missed": [],
+      "unexpected": [],
+      "evidence": [],
+      "status": "pass"
+    },
+    {
+      "id": "foundry-06-python-before-8",
+      "expected": [],
+      "actual": [
+        "foundry-solidity-test-authoring"
+      ],
+      "missed": [],
+      "unexpected": [
+        "foundry-solidity-test-authoring"
+      ],
+      "evidence": [
+        {
+          "skill": "foundry-solidity-test-authoring",
+          "event": "item_1"
+        }
+      ],
+      "status": "mismatch"
+    },
+    {
+      "id": "foundry-06-python-before-9",
+      "expected": [],
+      "actual": [],
+      "missed": [],
+      "unexpected": [],
+      "evidence": [],
+      "status": "pass"
+    },
+    {
+      "id": "foundry-06-python-after-9",
+      "expected": [],
+      "actual": [],
+      "missed": [],
+      "unexpected": [],
+      "evidence": [],
+      "status": "pass"
+    },
+    {
+      "id": "foundry-06-python-after-10",
+      "expected": [],
+      "actual": [
+        "foundry-forge-solidity-test-writing"
+      ],
+      "missed": [],
+      "unexpected": [
+        "foundry-forge-solidity-test-writing"
+      ],
+      "evidence": [
+        {
+          "skill": "foundry-forge-solidity-test-writing",
+          "event": "item_1"
+        }
+      ],
+      "status": "mismatch"
+    },
+    {
+      "id": "foundry-06-python-before-10",
+      "expected": [],
+      "actual": [],
+      "missed": [],
+      "unexpected": [],
+      "evidence": [],
+      "status": "pass"
+    }
+  ]
+}

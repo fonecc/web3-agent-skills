@@ -1,0 +1,13 @@
+**HardenedSuite substantially improves coverage. The highest-value next tests are payout-failure rollback and an independent assertion of the 2 ether cap.** This assessment is based on the supplied source. Test execution and invariant campaign results remain unverified.
+
+### What the suites cover
+
+- **WeakBaseline** checks one depositor’s recorded claim after a 1 ether deposit and accepts any revert on withdrawal from an empty vault. It leaves successful payouts, actual asset movement, aggregate accounting, events, and specific error behavior untested. (WeakBaseline.t.sol:15–26)
+- **HardenedSuite** checks exact asset and claim deltas for successful calls, including the indexed account, amount, and emitting vault for each event. It verifies specific errors and unchanged balances for zero amounts, over-cap withdrawals, and withdrawals by an unfunded caller when another saver has funds. Its round-trip fuzz test varies the actor and valid amounts. (HardenedSuite.t.sol:20–59, 77–143)
+- **SavingsInvariantSuite** checks aggregate claims, solvency, conservation, and handler accounting across two actors, then drains both positions. The handler generates eligible, bounded actions and counts skips. The source shows optional campaign metrics, so it establishes what the suite measures while leaving actual action frequency unverified. (HardenedSuite.t.sol:162–193, 202–215, 240–289)
+
+### Highest-value next tests
+
+1. **Verify rollback when a recipient rejects payment.** Give a rejecting receiver a funded position and assert the vault’s exact `PayoutFailed` error. Verify that the receiver’s balance and claim, vault custody, and `totalSavings` all retain their pre-call values. The contract debits both accounting fields before attempting payment, and the supplied withdrawal tests leave that failure branch uncovered. (SimpleSavings.sol:31–35, HardenedSuite.t.sol:39–59, 90–127)
+2. **Pin the specified cap independently.** Assert that `MAX_WITHDRAWAL()` equals `2 ether`. Use a sufficiently funded saver to verify success at `2 ether` and the exact `WithdrawalLimit` error at `2 ether + 1 wei`. The existing boundary tests derive their expectations from the getter, so a changed constant can move both tests’ boundaries with it. (SimpleSavings.sol:14, 25–29, HardenedSuite.t.sol:68–75, 90–115)
+3. **Check a successful withdrawal while both savers have claims.** Fund both accounts, withdraw one saver’s exact remaining claim within the cap, and assert that the other saver’s claim and wallet balance stay unchanged. This adds direct per-account isolation coverage for a successful withdrawal. The existing cross-saver test exercises a rejection, and the invariant checks aggregate claims. (HardenedSuite.t.sol:39–51, 117–127, 278–289)

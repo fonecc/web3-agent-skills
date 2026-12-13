@@ -14,7 +14,8 @@ from solders.pubkey import Pubkey
 from solders.system_program import ID as SYSTEM
 from solders.token import ID as TOKEN
 from solders.transaction import Transaction
-from solders.transaction_metadata import TransactionMetadata
+from solders.transaction_metadata import FailedTransactionMetadata, TransactionMetadata
+from solders.transaction_status import InstructionErrorCustom, TransactionErrorInstructionError
 
 PROGRAM = Pubkey.from_string("7TBa2DF2YyCo7Kgx4EGbPxQj8nU3hfP3mStJFDxh7RXG")
 BINARY = Path(__file__).resolve().parents[1] / "target/deploy/escrow_demo.so"
@@ -36,7 +37,7 @@ class Settlement(unittest.TestCase):
     def setUpClass(cls):
         cls.idl = json.loads((BINARY.parents[1] / "idl/escrow_demo.json").read_text())
 
-    def submit(self, name, values, expected_args, roles, signer):
+    def submit(self, name, values, expected_args, roles, signer, expected_error=None):
         spec = next(ix for ix in self.idl["instructions"] if ix["name"] == name)
         self.assertEqual([field["name"] for field in spec["accounts"]], list(roles))
         self.assertEqual([arg["name"] for arg in spec["args"]], list(values))
@@ -54,7 +55,12 @@ class Settlement(unittest.TestCase):
             [ix], self.sponsor.pubkey(), [self.sponsor, signer], self.vm.latest_blockhash()
         )
         result = self.vm.send_transaction(tx)
-        self.assertIsInstance(result, TransactionMetadata, str(result))
+        if expected_error is None:
+            self.assertIsInstance(result, TransactionMetadata, str(result))
+        else:
+            self.assertIsInstance(result, FailedTransactionMetadata, str(result))
+            code = next(e["code"] for e in self.idl["errors"] if e["name"] == expected_error)
+            self.assertEqual(result.err(), TransactionErrorInstructionError(0, InstructionErrorCustom(code)))
 
     def token_fixture(self, data):
         key = Pubkey.new_unique()
@@ -104,15 +110,30 @@ class Settlement(unittest.TestCase):
         self.assertGreater(rent, 0)
         before = self.vm.get_balance(payer)
         actor = self.payer if release else self.beneficiary
-        self.submit("settle", {"release": release}, pack("<?", release), {
-            "actor": AccountMeta(actor.pubkey(), True, False),
-            "payer": AccountMeta(payer, False, True),
-            "mint": AccountMeta(mint, False, False),
-            "escrow": AccountMeta(escrow, False, True),
-            "vault": AccountMeta(vault, False, True),
-            "destination": AccountMeta(destination, False, True),
-            "token_program": AccountMeta(TOKEN, False, False),
-        }, actor)
+        other = self.beneficiary if release else self.payer
+        wrong_destination = self.token_account(mint, actor.pubkey(), 0)
+
+        def settle(signer, recipient, error=None):
+            self.submit("settle", {"release": release}, pack("<?", release), {
+                "actor": AccountMeta(signer.pubkey(), True, False),
+                "payer": AccountMeta(payer, False, True),
+                "mint": AccountMeta(mint, False, False),
+                "escrow": AccountMeta(escrow, False, True),
+                "vault": AccountMeta(vault, False, True),
+                "destination": AccountMeta(recipient, False, True),
+                "token_program": AccountMeta(TOKEN, False, False),
+            }, signer, error)
+
+        # The sponsor pays transaction fees separately from the rent recipient.
+        keys = [escrow, vault, destination, wrong_destination, payer]
+        funded = [self.vm.get_account(key) for key in keys]
+        for signer, recipient, error in [(other, destination, "WrongActor"),
+                                         (actor, wrong_destination, "WrongDestination")]:
+            with self.subTest(error=error):
+                settle(signer, recipient, error)
+                self.assertEqual([self.vm.get_account(key) for key in keys], funded)
+
+        settle(actor, destination)
         self.assertEqual(self.balance(destination), 7)
         self.assertIsNone(self.vm.get_account(vault))
         self.assertEqual(self.vm.get_balance(payer), before + rent)

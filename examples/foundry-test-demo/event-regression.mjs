@@ -43,11 +43,12 @@ function reportCampaign({ runs, calls, metrics }) {
       skips += skipped;
     }
     assert.equal(attempts, metrics['HardenedSuite.t.sol:SavingsHandler.' + action].calls);
+    assert.ok(successes > 0, action + ' never succeeded during the campaign');
     console.log('%s: %d attempts = %d successful transitions + %d skips', action, attempts, successes, skips);
     totalAttempts += attempts;
   }
   assert.equal(totalAttempts, calls);
-  console.log('Reconciled %d invariant calls across %d runs (setup excluded).', calls, runs);
+  console.log('Reconciled %d invariant calls across %d runs (setup and exits excluded).', calls, runs);
 }
 
 try {

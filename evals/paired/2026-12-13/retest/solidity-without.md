@@ -1,0 +1,14 @@
+The vault checks caller credit, quote freshness, minimum output, and token balance changes. The main design issue is that successful swaps consume input credit while leaving the corresponding input tokens in the vault, with no recovery path in the supplied contract. (L68–85, L88–114)
+
+### Controls visible in the code
+
+- **Configuration.** The constructor rejects identical input and output tokens, a zero quote-age limit, and addresses without deployed code. Token addresses, the oracle address, and the age limit are immutable. The code-presence checks establish that code exists at deployment. Asset behavior and oracle trust still require verification. (L33–48)
+- **Permit and caller isolation.** The permit path checks the deadline and binds the permit call to `msg.sender`, the vault, and the deposit amount. If `permit` reverts, an existing allowance can still authorize the deposit. Deposits pull from and credit the caller. Withdrawals and swaps debit only the caller’s credit, and payouts go to that caller. (L50–71, L83–94, L98–108)
+- **Reentrancy and transfer accounting.** All four mutating entry points use `nonReentrant`. Deposits credit the caller after checking the vault’s exact balance increase. Withdrawals and swaps debit credit before payout and check both the vault’s exact balance decrease and the recipient’s exact increase. A failed transfer or balance check reverts the operation, including the debit. The deposit check measures only the vault’s balance. (L50–85, L88–113)
+- **Quote and slippage.** Swaps enforce the deadline, reject zero rates and missing, future, or stale timestamps, and use `Math.mulDiv` with the documented base-unit scale. The computed output must be positive and meet a positive caller-supplied minimum. These checks establish freshness and a user price floor. Price integrity depends on the oracle. (L10–13, L74–85)
+
+### Remaining verification
+
+- **Treasury and liquidity.** Confirm that retaining spent input indefinitely is intended. The only input payout requires remaining caller credit, and swaps depend on output inventory funded separately. Verify the funding model and that failed payouts leave credit intact. (L68–85, L98–113)
+- **Deployment and dependencies.** Verify the pinned OpenZeppelin implementation and transient-storage support on the target chain. Review the deployed tokens and oracle for upgrade authority, token balance behavior, permit semantics, oracle independence, rate scaling, and the suitability of `maxQuoteAge`. (L4–17, L39–48, L54–65, L74–81, L88–113)
+- **Behavior.** Verify deadline and quote-age boundaries, rounding and minimum-output boundaries, permit fallback, exact-transfer rejection, reentrancy protection, and rollback on insufficient output liquidity. This review used the supplied source only. (L50–114)

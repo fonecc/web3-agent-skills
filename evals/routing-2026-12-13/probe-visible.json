@@ -1,0 +1,61 @@
+{
+  "startedAt": "2026-12-13T10:15:48.840Z",
+  "client": "codex-cli 0.177.4",
+  "model": "gpt-6.2-sol",
+  "results": [
+    {
+      "id": "solidity-06-anchor-1",
+      "expected": [
+        "evm-to-anchor-migrator"
+      ],
+      "actual": [
+        "evm-to-anchor-migrator"
+      ],
+      "missed": [],
+      "unexpected": [],
+      "evidence": [
+        {
+          "skill": "evm-to-anchor-migrator",
+          "event": "item_1"
+        }
+      ],
+      "status": "pass"
+    },
+    {
+      "id": "solidity-06-anchor-2",
+      "expected": [
+        "evm-to-anchor-migrator"
+      ],
+      "actual": [
+        "evm-to-anchor-migrator"
+      ],
+      "missed": [],
+      "unexpected": [],
+      "evidence": [
+        {
+          "skill": "evm-to-anchor-migrator",
+          "event": "item_2"
+        }
+      ],
+      "status": "pass"
+    },
+    {
+      "id": "solidity-06-anchor-3",
+      "expected": [
+        "evm-to-anchor-migrator"
+      ],
+      "actual": [
+        "evm-to-anchor-migrator"
+      ],
+      "missed": [],
+      "unexpected": [],
+      "evidence": [
+        {
+          "skill": "evm-to-anchor-migrator",
+          "event": "item_1"
+        }
+      ],
+      "status": "pass"
+    }
+  ]
+}

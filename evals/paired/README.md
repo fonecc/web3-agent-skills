@@ -16,6 +16,12 @@ Award one point per criterion only when the answer connects the claim to a speci
 
 Run `python3 scripts/paired-reviews.py /path/to/new-output-directory` with an authenticated Codex CLI. This performs six read-only model calls. The runner passes fixture content on stdin, starts in empty temporary directories, disables host skill discovery and shell tools, and rejects tool-use traces or incomplete turns. Answer keys, README comparisons, score sheets and prior responses are excluded from both prompts. The manifest records the exact prompts, input digests, skill files, CLI and model. Review the six final responses against this rubric. One observation per arm supports case-specific comparisons only.
 
+## Same-source comparison · 2026-12-13
+
+The [three-round rename comparison](2026-12-13/renamed/README.md) scored 23/36 without guidance, 36/36 with the original names and 35/36 with the current names. All 27 answers used the same scoring criteria.
+
+The [earlier scorecard and 19 responses](2026-12-13/README.md) compare no guidance, the skills at `e29d3e5`, the first working version and subsequent revisions on identical example inputs. The [original rubric](#rubric) is unchanged. The historical comparison below used an earlier Foundry fixture.
+
 ## Recorded scores · 2026-12-07
 
 One completed pair per fixture, Codex CLI 0.174.0-alpha.17, gpt-6.2-sol, low reasoning effort. The SHA-256 digests of all 20 distinct source and skill inputs match commit `2ef2ca6`. Running the command above against a newer checkout evaluates that checkout. Scores below are manual judgments against the rubric above. Where a response identifies the equivalent check in prose and cites its implementation, it receives credit without having to use the rubric's terminology. [Run manifest and input hashes](recorded/manifest.json)

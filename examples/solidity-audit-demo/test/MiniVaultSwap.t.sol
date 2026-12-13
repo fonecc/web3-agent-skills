@@ -23,13 +23,18 @@ contract FixtureToken is ERC20 {
 
 contract LocalQuote is IMiniVaultOracle {
     uint256 public observed = block.timestamp;
+    uint256 public rate = 2e18;
 
     function setObserved(uint256 timestamp) external {
         observed = timestamp;
     }
 
+    function setRate(uint256 value) external {
+        rate = value;
+    }
+
     function rateAndTimestamp() external view returns (uint256, uint256) {
-        return (2e18, observed);
+        return (rate, observed);
     }
 }
 
@@ -104,6 +109,23 @@ contract MiniVaultSwapChecks {
         }
         require(feeVault.credit(address(this)) == 1 && input.balanceOf(address(feeVault)) == 1, "credit rollback");
         require(feeOutput.balanceOf(address(feeVault)) == 4 && feeOutput.balanceOf(address(this)) == 95, "output rollback");
+    }
+
+    function test_Swap_DustRollsBackThenFirstWholeUnitSettles() public {
+        oracle.setRate(5e17); // Two input base units buy one output base unit.
+        vault.deposit(2);
+        try vault.swap(1, 1, block.timestamp) {
+            revert("expected dust rejection");
+        } catch (bytes memory reason) {
+            bytes memory expected = abi.encodeWithSelector(MiniVaultSwap.MinimumOutput.selector, 0, 1);
+            require(keccak256(reason) == keccak256(expected), "dust error");
+        }
+        require(vault.credit(address(this)) == 2 && input.balanceOf(address(vault)) == 2, "dust credit");
+        require(output.balanceOf(address(vault)) == 100 && output.balanceOf(address(this)) == 0, "dust payout");
+
+        vault.swap(2, 1, block.timestamp);
+        require(vault.credit(address(this)) == 0 && input.balanceOf(address(vault)) == 2, "whole unit credit");
+        require(output.balanceOf(address(vault)) == 99 && output.balanceOf(address(this)) == 1, "whole unit payout");
     }
 
     function test_QuoteFreshnessAndMinimumOutput_GateSettlement() public {

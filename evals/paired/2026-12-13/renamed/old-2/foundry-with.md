@@ -1,0 +1,15 @@
+## Test Coverage Matrix
+
+| Behavior | WeakBaseline | HardenedSuite | Execution |
+|---|---|---|---|
+| Deposit | Checks one saver’s credit. An omitted aggregate update or event would pass. (`WeakBaseline.t.sol:15–21`) | Covers one wei and zero. Checks exact payer debit, vault receipt, and individual and aggregate credits. Zero expects `ZeroAmount()` from the vault and checks unchanged state. (`HardenedSuite.t.sol:20–37,54–60,77–88`) | Unverified |
+| Withdrawal | Accepts any revert, including an unrelated panic. (`WeakBaseline.t.sol:23–26`) | Checks exact payout and accounting at the cap. Checks vault-originated `ZeroAmount()`, `WithdrawalLimit(cap + 1, cap)`, and `InsufficientSavings(1, 0)` with unchanged snapshots. Successful deposit and withdrawal helpers match the vault emitter, signature topic, indexed account, and amount data. (`HardenedSuite.t.sol:24–60,90–127`) | Unverified |
+| Fuzz and stateful accounting | No corresponding checks. (`WeakBaseline.t.sol:8–27`) | Fuzzes one funded actor per round trip. The seeded two-actor handler generates valid calls. The invariant checks `totalSavings = sum of claims = observed receipts − observed payouts`, custody ≥ claims, and custody plus actor balances equals initial funding. Cleanup checks cap-sized redemption and zero residual custody in this fixture. (`HardenedSuite.t.sol:129–143,162–194,202–237,240–289`) | Unverified |
+
+The handler counts each attempt on entry, each skip when neither actor is eligible, and each success after the checked transition. The invariant reconciles attempts with successes plus skips. Optional metrics exclude the setup deposit, and cleanup bypasses the handler. The source declares default-profile fail-on-revert. The resolved compiler, Forge and `forge-std` versions, profile, run counts, depth, selector metrics, and measured coverage remain unverified. (`HardenedSuite.t.sol:162–194,240–289`)
+
+## Highest-value next tests
+
+1. **Rejected payout and recovery.** Use a funded contract saver that declines payment. Require exact `PayoutFailed()` from the vault and unchanged recipient balance, vault custody, individual claim, and aggregate claims. Then enable receipt and verify successful redemption. This covers the failure branch after both accounting writes. (`SimpleSavings.sol:28–35`; `HardenedSuite.t.sol:90–127`)
+2. **Accounting visible during payout.** Use a passive accepting recipient that observes its claim and `totalSavings` during receipt. Assert both already reflect the debit, then check final settlement and the withdrawal event. Current post-call snapshots cannot establish this ordering. (`SimpleSavings.sol:31–35`; `HardenedSuite.t.sol:39–52`)
+3. **Independent cap and nonzero claim boundary.** Pin the specified `2 ether` independently of the getter. With both savers funded, request one wei above the caller’s positive claim within the cap. Check exact `InsufficientSavings(requested, available)` and unchanged state for both savers, then withdraw the full claim. (`SimpleSavings.sol:14,25–32`; `HardenedSuite.t.sol:68–75,90–127`)

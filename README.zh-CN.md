@@ -8,13 +8,13 @@
 
 ## 快速上手
 
-1. **安装**　在项目根目录运行以下命令。如提示选择技能，请勾选 `foundry-test-patterns`。
+1. **安装**　在项目根目录运行以下命令。如提示选择技能，请勾选 `foundry-solidity-test-writing`。
 
    ```sh
    npx skills add fonecc/web3-agent-skills
    ```
 
-2. **新开 Agent 对话**　“用 foundry-test-patterns 写一条断言，验证 `vault.withdraw(0)` 抛出的 `SimpleSavings.ZeroAmount()` 来自金库合约。”
+2. **新开 Agent 对话**　“用 foundry-solidity-test-writing 写一条断言，验证 `vault.withdraw(0)` 抛出的 `SimpleSavings.ZeroAmount()` 来自金库合约。”
 3. **核对结果**　回答中应包含 `vm.expectRevert(SimpleSavings.ZeroAmount.selector, address(vault));`。[查看完整测试](examples/foundry-test-demo/HardenedSuite.t.sol#L96-L103)
 
 [复现下图的事件回归测试](#试跑内置示例) · [skills.sh 安装选项](https://skills.sh/docs/cli)
@@ -37,7 +37,7 @@
 <summary>只安装一个技能</summary>
 
 ```sh
-npx skills add fonecc/web3-agent-skills --skill solidity-security-guard
+npx skills add fonecc/web3-agent-skills --skill solidity-contract-security-audit
 ```
 
 </details>
@@ -57,13 +57,32 @@ cp -R ../web3-agent-skills/skills/. "$destination"/
 
 ## 技能总览
 
+<details>
+<summary>从旧版技能名称升级</summary>
+
+升级时，请按下表更新显式调用和 `--skill` 参数。手动安装时请替换旧目录，避免同时发现两个版本。
+
+| 旧名称 | 当前名称 |
+| --- | --- |
+| `solidity-security-guard` | `solidity-contract-security-audit` |
+| `evm-to-anchor-migrator` | `solana-anchor-security-and-migration` |
+| `foundry-test-patterns` / `foundry-solidity-test-authoring` / `foundry-forge-solidity-test-writing` | `foundry-solidity-test-writing` |
+
+</details>
+
 | 技能 | 适用场景 | 核心护栏 | 触发示例 |
 | --- | --- | --- | --- |
-| [solidity-security-guard](skills/solidity-security-guard/SKILL.md) | 审计或重构 ERC20、Permit、AMM、闪电贷及代理合约 | 按实际到账记账，核对预言机和滑点，验证 Cancun 兼容性、UUPS 授权及存储布局 | “审计这个支持 Permit 的金库，核对 Cancun 重入锁和资产记账。” |
-| [evm-to-anchor-migrator](skills/evm-to-anchor-migrator/SKILL.md) | 将 EVM 合约迁移到 Anchor，或审查已有 Anchor Rust 代码 | 账户架构矩阵、Canonical PDA、签名者与 Owner 约束、CPI 后重读和 Token-2022 策略 | “把这个 Solidity 托管合约迁到 Anchor，列出账户、Seeds 和 CPI 权限。” |
-| [foundry-test-patterns](skills/foundry-test-patterns/SKILL.md) | 编写单测、Fuzz、Invariant 和 Fork 测试 | 精确匹配 revert 数据、事件字段与发射方，约束 Fuzz 输入，验证 Handler 可达性并固定 Fork 区块 | “为这个金库补精确 revert 断言和有状态偿付能力不变量。” |
+| [solidity-contract-security-audit](skills/solidity-contract-security-audit/SKILL.md) | 审计或重构 ERC20、Permit、AMM、闪电贷及代理合约 | 按实际到账记账，核对预言机和滑点，验证 Cancun 兼容性、UUPS 授权及存储布局 | “审计这个支持 Permit 的金库，核对 Cancun 重入锁和资产记账。” |
+| [solana-anchor-security-and-migration](skills/solana-anchor-security-and-migration/SKILL.md) | 将 EVM 合约迁移到 Anchor，或审查已有 Anchor Rust 代码 | 账户架构矩阵、Canonical PDA、签名者与 Owner 约束、CPI 后重读和 Token-2022 策略 | “把这个 Solidity 托管合约迁到 Anchor，列出账户、Seeds 和 CPI 权限。” |
+| [foundry-solidity-test-writing](skills/foundry-solidity-test-writing/SKILL.md) | 编写单测、Fuzz、Invariant 和 Fork 测试 | 精确匹配 revert 数据、事件字段与发射方，约束 Fuzz 输入，验证 Handler 可达性并固定 Fork 区块 | “为这个金库补精确 revert 断言和有状态偿付能力不变量。” |
 
 ## 为什么有效
+
+**改名后有无技能对照**　三轮评审中，新名称分别为 **12/12、11/12、12/12**，合计 35/36。相同内容用旧名称复测为 36/36，无技能组为 23/36。新名称组唯一失分是 Anchor 回答漏讲结算转账后重读账户余额的步骤。[逐项得分与 27 份回答](evals/paired/2026-12-13/renamed/README.md) · [此前评审结果](evals/paired/2026-12-13/README.md)
+
+**自动触发**　使用 Codex CLI 0.177.4 的默认技能发现配置，Foundry 改名为 `foundry-solidity-test-writing` 后连续三轮均为 **18/18**，前两个名称各为 53/54。新名称在 Python 报告转换题的 10 次定向测试中也全部通过。[名称对照与完整评估](evals/README.md#comparing-three-foundry-names-under-default-discovery)
+
+### 12 月 7 日历史对照
 
 下表使用 提交 `2ef2ca6` 的源码和技能内容，每个示例做了一组 Codex 只读评审。两组收到相同的带行号源码和问题，实验组额外收到对应 Skill 及其参考材料。两个安全示例均已加固。评分认可有代码依据的结论，把已有防护误报为缺失会单独扣分。[六份完整输出、评分规则及逐项得分](evals/paired/README.md)
 
@@ -82,7 +101,7 @@ cp -R ../web3-agent-skills/skills/. "$destination"/
 + Request passing tests for real permit success, replay and insufficient allowance, nested callback rejection, multi-user custody covering aggregate credit, and settlement boundaries for quote age, expiry, mixed decimals, dust, and insufficient output reserves.
 ```
 
-两组都提出要测报价边界。带 Skill 的一组具体点出了代币精度不同和极小金额两种情况。示例预言机的报价始终为 `2e18`，因此现有测试覆盖不到输入大于零、换算后输出却向下取整为零的分支。 [无 Skill 原文](evals/paired/solidity-2026-12-07/solidity-without.md) · [带 Skill 原文](evals/paired/solidity-2026-12-07/solidity-with.md) · [提示词与哈希](evals/paired/solidity-2026-12-07/manifest.json) · [示例报价](examples/solidity-audit-demo/test/MiniVaultSwap.t.sol#L24-L33) · [零输出检查](examples/solidity-audit-demo/MiniVaultSwap.sol#L80-L81)
+两组都提出要测报价边界。带 Skill 的一组具体点出了代币精度不同和极小金额两种情况。当时的示例报价固定为 `2e18`。新增的[舍入测试](examples/solidity-audit-demo/EXPECTED_FINDINGS.md#rounding-regression)用 `5e17` 验证输入 1 个最小单位时拒绝兑换、输入 2 个时正常结算。不同代币精度的组合仍待验证。 [无 Skill 原文](evals/paired/solidity-2026-12-07/solidity-without.md) · [带 Skill 原文](evals/paired/solidity-2026-12-07/solidity-with.md) · [提示词与哈希](evals/paired/solidity-2026-12-07/manifest.json) · [原始报价](https://github.com/fonecc/web3-agent-skills/blob/e29d3e5acf971b99f46d553266c038a88b84b7a1/examples/solidity-audit-demo/test/MiniVaultSwap.t.sol#L24-L33) · [零输出检查](examples/solidity-audit-demo/MiniVaultSwap.sol#L80-L81)
 
 ## 渐进式披露
 
@@ -92,7 +111,7 @@ flowchart LR
     S -->|按需打开| R["references/ 和 assets/"]
 ```
 
-发现技能时读取名称和描述。任务匹配后才加载对应入口，再按需打开参考资料与模板。三个技能入口正文为 258 至 259 行。[Agent Skills 规范](https://agentskills.io/specification)
+发现技能时读取名称和描述。任务匹配后才加载对应入口，再按需打开参考资料与模板。单点问题直接回答，完整评审使用报告或矩阵。[同类技能调研与改进依据](docs/skill-comparison.md) · [Agent Skills 规范](https://agentskills.io/specification)
 
 ## 试跑内置示例
 
@@ -141,9 +160,9 @@ node examples/foundry-test-demo/event-regression.mjs
 
 | 示例 | 命令 | 可验证的结果 |
 | --- | --- | --- |
-| Solidity · Node.js 24、npm 和 Foundry | `(cd examples/solidity-audit-demo && npm ci && npm test)` | Cancun 下运行六项检查，覆盖已有授权回退、报价边界、精确到账、同一交易连续调用，以及提现和兑换少付时的回滚。 |
-| Anchor · 稳定版 Rust/Cargo、Anchor CLI 0.31.1、cargo-build-sbf 4.4.0、支持 venv 的 Python 3.10+ | `sh examples/anchor-migration-demo/run.sh` | 验证主机序列化和 SBF 构建，用生成的 IDL 核对指令，再签名执行放款和退款，检查代币余额与租金去向。 |
-| Foundry 测试 · Foundry | 按[两套测试的对照说明](examples/foundry-test-demo/README.md)运行。 | 在同一个金库合约上分别运行基线和强化版测试。 |
+| Solidity · Node.js 24、npm 和 Foundry | `(cd examples/solidity-audit-demo && npm ci && npm test)` | Cancun 下运行七项检查，覆盖已有授权回退、报价边界、小额舍入、精确到账、同一交易连续调用，以及提现和兑换少付时的回滚。 |
+| Anchor · 稳定版 Rust/Cargo、Anchor CLI 0.31.1、cargo-build-sbf 4.4.0、支持 venv 的 Python 3.10+ | `sh examples/anchor-migration-demo/run.sh` | 验证主机序列化、SBF 构建与 IDL。放款和退款均检查签名角色、收款方错误时的拒绝及状态保留，再验证正常结算和租金去向。 |
+| Foundry 测试 · Foundry | 按[两套测试的对照说明](examples/foundry-test-demo/README.md)运行。 | 比较两套测试，并在每轮不变量测试结束后按单次提现上限取回全部余额。 |
 
 实际技能选择结果及复跑命令见 [Codex 触发评估](evals/README.md)。
 

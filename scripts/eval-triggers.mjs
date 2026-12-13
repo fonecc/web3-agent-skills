@@ -3,8 +3,10 @@ import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { promisify } from 'node:util';
+import { parseArgs, promisify } from 'node:util';
 
+const { values } = parseArgs({ options: { 'with-descriptions': { type: 'boolean' } } });
+const discoveryArgs = values['with-descriptions'] ? ['--disable', 'omit_skill_descriptions'] : [];
 const root = fileURLToPath(new URL('../', import.meta.url));
 const cases = JSON.parse(await readFile(join(root, 'evals/trigger-cases.json'), 'utf8'));
 const run = promisify(execFile);
@@ -19,7 +21,7 @@ async function evaluate(row) {
   const cwd = await mkdtemp(join(fixture, 'project-'));
   await mkdir(join(cwd, '.agents'));
   await cp(join(root, 'skills'), join(cwd, '.agents/skills'), { recursive: true });
-  const args = ['exec', '--ephemeral', '--ignore-user-config', '--skip-git-repo-check',
+  const args = ['exec', ...discoveryArgs, '--ephemeral', '--ignore-user-config', '--skip-git-repo-check',
     '--sandbox', 'read-only', '--json', '--model', model, '-c', 'model_reasoning_effort="low"',
     '-c', 'approval_policy="never"', '-c', 'developer_instructions=' + JSON.stringify(instructions), '--', row.prompt];
   try {
@@ -58,7 +60,7 @@ try {
     results.push(...batch);
     for (const row of batch) console.error(row.status, row.id);
   }
-  console.log(JSON.stringify({ startedAt, client, model, results }, null, 2));
+  console.log(JSON.stringify({ startedAt, client, model, discoveryArgs, results }, null, 2));
   if (results.some(row => row.status !== 'pass')) process.exitCode = 1;
 } finally {
   await rm(fixture, { recursive: true, force: true });

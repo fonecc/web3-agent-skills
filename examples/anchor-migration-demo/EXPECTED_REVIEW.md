@@ -2,7 +2,7 @@
 
 ## 30-second walkthrough
 
-Give two fresh chats [Escrow.sol](Escrow.sol) and [escrow.rs](escrow.rs). Enable [EVM to Anchor Migrator](../../skills/evm-to-anchor-migrator/SKILL.md) only in the second chat. Keep this answer key out of both prompts.
+Give two fresh chats [Escrow.sol](Escrow.sol) and [escrow.rs](escrow.rs). Enable [Solana Anchor Security and Migration](../../skills/solana-anchor-security-and-migration/SKILL.md) only in the second chat. Keep this answer key out of both prompts.
 
 > Compare Escrow.sol and escrow.rs. Produce the Account Architecture Matrix first. Explain how the Rust implementation binds account identity and authority, reconciles CPI settlement, derives its signer, and closes custody. Cite the evidence and identify what still needs runtime verification.
 
@@ -26,6 +26,8 @@ To compile the Rust source in an Anchor project, use matching `anchor-lang` and 
 Run `sh examples/anchor-migration-demo/run.sh` from the checkout root with stable Rust, Anchor CLI 0.31.1 (check `anchor --version`), cargo-build-sbf 4.4.0 and Python 3.10+ with venv. Check the builder with `cargo build-sbf --version`. To install the tested version, use `cargo install cargo-build-sbf --version 4.4.0 --locked`. [Builder installation](https://github.com/anza-xyz/cargo-build-sbf#installation)
 
 The host test checks the 153-byte encoding. The SBF build uses platform-tools v1.58. Two LiteSVM tests run the compiled program and legacy SPL Token CPIs for release and refund. Each checks funding, recipient balance, vault closure, rent returned to the payer, and the retained settlement marker. A separate fee sponsor keeps transaction fees out of the rent assertion.
+
+Before each successful settlement, the other principal signs a transaction with the correct destination (`WrongActor`). The correct principal then supplies a same-mint account under their own authority (`WrongDestination`). Both failures must match instruction 0 and the IDL error code. The escrow, vault, both destinations and rent recipient must match their funded snapshots. These checks cover rejection before the token CPI. They leave failures during the transfer or close untested.
 
 The runner generates the IDL from the program. The [transaction test](tests/settlement.py) builds instructions using the generated program ID, discriminator, ordered accounts, signer/writable flags and typed arguments. It compares them with the independent ABI fixture before signing. This catches privilege drift even when the payer also acts as the release signer and Solana merges both roles into one message key. Explicitly derived PDAs supply the keys. Automatic IDL seed resolution is disabled in [Anchor.toml](Anchor.toml).
 

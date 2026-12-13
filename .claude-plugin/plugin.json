@@ -7,8 +7,8 @@
   },
   "license": "MIT",
   "skills": [
-    "./skills/solidity-security-guard",
-    "./skills/evm-to-anchor-migrator",
-    "./skills/foundry-test-patterns"
+    "./skills/solidity-contract-security-audit",
+    "./skills/solana-anchor-security-and-migration",
+    "./skills/foundry-solidity-test-writing"
   ]
 }

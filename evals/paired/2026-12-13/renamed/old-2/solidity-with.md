@@ -1,0 +1,16 @@
+## Disposition
+
+**Block production release pending deployment verification.** The supplied `MiniVaultSwap.sol` fixture shows caller-scoped accounting and exact settlement checks. No vulnerability was confirmed under the stated assumptions of curated exact-transfer tokens and an independent oracle. This was a static review of the supplied source. The repository revision, resolved imports, deployment configuration, and test results were unavailable. (`MiniVaultSwap.sol:2–17`, `33–48`)
+
+## Observed controls
+
+- **Configuration and authority.** The constructor fixes the token addresses, oracle address, and quote age as immutables. It rejects identical tokens, zero quote age, and dependency addresses without code. These checks establish fixed addresses in the shown contract. Dependency behavior and any external upgrade authority remain open. (`MiniVaultSwap.sol:33–48`)
+- **Deposit authorization.** Plain deposits pull from `msg.sender`. The permit route checks amount and expiry before calling the input token with the caller as owner, the vault as spender, and the deposit amount as the approval value. If permit reverts, sufficient existing allowance is required. Both routes perform the same transfer and receipt checks before crediting the caller. (`MiniVaultSwap.sol:50–66`, `88–95`)
+- **Accounting and reentrancy.** All four mutating entry points use `nonReentrant`. Deposits credit only an exact vault balance increase. Withdrawals and swaps debit only the caller’s available credit before payout. `SafeERC20` wraps transfers, and payout requires both exact vault spend and exact caller receipt. A reverted payout rolls back the debit. (`MiniVaultSwap.sol:50–85`, `88–113`)
+- **Pricing and slippage.** Swaps enforce expiry and reject zero rates, zero or future timestamps, and stale quotes. `Math.mulDiv` calculates output in base units with floor rounding under the expected OpenZeppelin implementation. Output must be positive and meet the caller’s positive minimum. Exact payout carries that bound through to measured receipt. (`MiniVaultSwap.sol:10–13`, `74–85`, `105–113`)
+
+## Remaining verification
+
+- **Build and chain.** Resolve OpenZeppelin and pin the compiler and production build settings. Inspect creation and runtime bytecode and confirm EIP-1153 support on each target, plus `PUSH0` and `MCOPY` support if emitted. Test callback rejection, lock cleanup after success and revert, and sequential calls within one transaction. (`MiniVaultSwap.sol:2–8`, `17`, `50–74`)
+- **Assets and permits.** Confirm deployed token behavior, upgrade and freeze powers, and permit nonce, domain, and expiry enforcement. Test valid permits, allowance fallback, and insufficient allowance. Verify that rejected transfers preserve credit and balances, that input custody covers outstanding credit, and that integrations tolerate in-flight reads of public credit. (`MiniVaultSwap.sol:33–37`, `54–72`, `88–113`)
+- **Oracle and liquidity.** Verify feed independence, update authority, timestamp integrity, decimal normalization, deviation policy, and any applicable L2 sequencer checks. Confirm output funding and test stale quotes, rounding boundaries, and insufficient reserves with credit preserved. (`MiniVaultSwap.sol:10–13`, `39–47`, `74–85`, `105–113`)
