@@ -1,0 +1,24 @@
+{
+  "$schema": "https://skills.sh/schemas/skills.sh.schema.json",
+  "notGrouped": "bottom",
+  "groupings": [
+    {
+      "title": "Current skills",
+      "description": "Use these names for new installs and explicit skill calls.",
+      "skills": [
+        "solidity-contract-security-audit",
+        "solana-anchor-security-and-migration",
+        "foundry-solidity-test-writing"
+      ]
+    },
+    {
+      "title": "Legacy names",
+      "description": "These v1 names changed in v2.0.0. Use the corresponding Solidity, Anchor or Foundry skill above.",
+      "skills": [
+        "solidity-security-guard",
+        "evm-to-anchor-migrator",
+        "foundry-test-patterns"
+      ]
+    }
+  ]
+}
