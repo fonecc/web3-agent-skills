@@ -2,8 +2,9 @@
 
 [简体中文](README.zh-CN.md)
 
-Battle-tested Web3 smart contract auditing, EVM-to-Solana Anchor migration, and Foundry testing skills for AI coding agents.
+Audit Solidity contracts, review Solana Anchor programs, migrate EVM contracts to Anchor, and write Foundry tests with your coding agent.
 
+[![CI](https://img.shields.io/github/actions/workflow/status/fonecc/web3-agent-skills/validate.yml?branch=main&label=CI)](https://github.com/fonecc/web3-agent-skills/actions/workflows/validate.yml)
 [![Claude Code, Cursor, Codex, Antigravity, Agent Skills Standard, MIT License](assets/compatibility.svg)](https://github.com/vercel-labs/skills/blob/main/docs/agents.md)
 
 ## Quick start
@@ -55,6 +56,38 @@ cp -R ../web3-agent-skills/skills/. "$destination"/
 
 </details>
 
+## Why It Works
+
+| Check | Result | What we compared |
+| --- | --- | --- |
+| [Review scores](evals/paired/2026-12-13/renamed/README.md) | **23/36 → 35/36** | Three rounds on the same code, without and with skill guidance. |
+| [Default skill selection](evals/README.md) | **48/54 → 54/54** | Codex CLI matched 48 prompts after the Anchor rename and all 54 after all three renames. |
+| [Withdrawal event regression](examples/foundry-test-demo/README.md) | **Missed → caught** | Both baseline tests passed when the event logged 0 ETH. The hardened test expected 2 ETH and flagged the mismatch. |
+
+<details>
+<summary>December 7, 2026 · Earlier review scores and MiniVaultSwap test diff</summary>
+
+The scores below use inputs from commit `2ef2ca6`, with one source-only Codex review per arm and example. Each pair received the same numbered code and question. The treatment also received its skill and supporting files. The two security fixtures contain existing protections. The rubric rewards evidence and deducts points for reporting an implemented protection as missing. [Six full responses, rubric and scores](evals/paired/README.md)
+
+| Example | Without Skill | With Skill |
+| --- | --- | --- |
+| MiniVaultSwap | **3/4.** Recognized allowance fallback, quote trust, balance deltas and the transient guard. | **4/4.** Also requested two valid sequential calls in one transaction to verify guard reset. |
+| Anchor escrow | **3/4.** Mapped settlement roles, post-CPI balances, vault closure and retained state. | **4/4.** Connected canonical seed derivation to the CPI signer. An additional payer-ownership finding remains unverified. |
+| Foundry savings | **3/4.** Identified exact assertions and the uncovered payout rollback branch. | **4/4.** Also distinguished successful handler actions from invocations that return early. |
+
+### MiniVaultSwap audit · which test is missing?
+
+On 2026-12-07, two fresh Codex sessions (gpt-6.2-sol) received the same release-review prompt, contract, test suite and build files. Only the second received Solidity Security Guard and its supporting files. Both recommended holding production deployment. Below are their exact requests for additional tests (− baseline, + with Skill).
+
+```diff
+- Add coverage for successful permit, insufficient fallback allowance, callback reentrancy, quote and deadline boundaries, and depleted output inventory.
++ Request passing tests for real permit success, replay and insufficient allowance, nested callback rejection, multi-user custody covering aggregate credit, and settlement boundaries for quote age, expiry, mixed decimals, dust, and insufficient output reserves.
+```
+
+Both reviews asked for quote-boundary tests. The second named mixed token decimals and dust. The original fixture always returned `2e18`. The new [dust test](examples/solidity-audit-demo/EXPECTED_FINDINGS.md#rounding-regression) uses `5e17` to check rejection at one input unit and settlement at two. Mixed token decimals remain untested. [Without Skill](evals/paired/solidity-2026-12-07/solidity-without.md) · [With Skill](evals/paired/solidity-2026-12-07/solidity-with.md) · [Prompt and hashes](evals/paired/solidity-2026-12-07/manifest.json) · [Original fixture rate](https://github.com/fonecc/web3-agent-skills/blob/e29d3e5acf971b99f46d553266c038a88b84b7a1/examples/solidity-audit-demo/test/MiniVaultSwap.t.sol#L24-L33) · [Zero-output check](examples/solidity-audit-demo/MiniVaultSwap.sol#L80-L81)
+
+</details>
+
 ## Included Skills
 
 <details>
@@ -75,33 +108,6 @@ When upgrading, update explicit calls and `--skill` arguments to use the new nam
 | [solidity-contract-security-audit](skills/solidity-contract-security-audit/SKILL.md) | Solidity audits and refactors across ERC20, Permit, AMMs, flash loans, and proxies | Exact token receipts, oracle and slippage bounds, Cancun compatibility, UUPS authorization, and storage layout checks | “Audit this permit-enabled vault and verify the Cancun lock and accounting.” |
 | [solana-anchor-security-and-migration](skills/solana-anchor-security-and-migration/SKILL.md) | Porting EVM contracts or reviewing Anchor Rust | Account architecture matrix, canonical PDA derivation, signer and owner constraints, CPI reloads, and Token-2022 policy | “Port this Solidity escrow to Anchor and map the accounts, seeds, and CPI privileges.” |
 | [foundry-solidity-test-writing](skills/foundry-solidity-test-writing/SKILL.md) | Unit, fuzz, invariant, and fork tests | Full revert payloads, event fields and emitter checks, bounded inputs, reachable handler actions, and pinned fork blocks | “Add exact revert tests and a stateful solvency invariant for this vault.” |
-
-## Why It Works
-
-**Paired reviews after renaming.** Across three rounds, the current skills scored **12/12, 11/12 and 12/12**. The same guidance under the old names scored 36/36, and the unguided reviews scored 23/36. The one missed point concerned the Anchor balance reload after settlement transfer. [Scores and all 27 answers](evals/paired/2026-12-13/renamed/README.md) · [Earlier review scores](evals/paired/2026-12-13/README.md)
-
-**Automatic selection.** With Codex CLI 0.177.4 default discovery, `foundry-solidity-test-writing` matched **18/18 in three consecutive runs**. The two previous names each scored 53/54. The current name also passed 10/10 focused trials on the Python report conversion prompt. [Name comparison and full results](evals/README.md#comparing-three-foundry-names-under-default-discovery)
-
-### Earlier comparison · December 7
-
-The scores below use inputs from commit `2ef2ca6`, with one source-only Codex review per arm and example. Each pair received the same numbered code and question. The treatment also received its skill and supporting files. The two security fixtures contain existing protections. The rubric rewards evidence and deducts points for reporting an implemented protection as missing. [Six full responses, rubric and scores](evals/paired/README.md)
-
-| Example | Without Skill | With Skill |
-| --- | --- | --- |
-| MiniVaultSwap | **3/4.** Recognized allowance fallback, quote trust, balance deltas and the transient guard. | **4/4.** Also requested two valid sequential calls in one transaction to verify guard reset. |
-| Anchor escrow | **3/4.** Mapped settlement roles, post-CPI balances, vault closure and retained state. | **4/4.** Connected canonical seed derivation to the CPI signer. An additional payer-ownership finding remains unverified. |
-| Foundry savings | **3/4.** Identified exact assertions and the uncovered payout rollback branch. | **4/4.** Also distinguished successful handler actions from invocations that return early. |
-
-### MiniVaultSwap audit · which test is missing?
-
-On 2026-12-07, two fresh Codex sessions (gpt-6.2-sol) received the same release-review prompt, contract, test suite and build files. Only the second received Solidity Security Guard and its supporting files. Both recommended holding production deployment. Below are their exact requests for additional tests (− baseline, + with Skill).
-
-```diff
-- Add coverage for successful permit, insufficient fallback allowance, callback reentrancy, quote and deadline boundaries, and depleted output inventory.
-+ Request passing tests for real permit success, replay and insufficient allowance, nested callback rejection, multi-user custody covering aggregate credit, and settlement boundaries for quote age, expiry, mixed decimals, dust, and insufficient output reserves.
-```
-
-Both reviews asked for quote-boundary tests. The second named mixed token decimals and dust. The original fixture always returned `2e18`. The new [dust test](examples/solidity-audit-demo/EXPECTED_FINDINGS.md#rounding-regression) uses `5e17` to check rejection at one input unit and settlement at two. Mixed token decimals remain untested. [Without Skill](evals/paired/solidity-2026-12-07/solidity-without.md) · [With Skill](evals/paired/solidity-2026-12-07/solidity-with.md) · [Prompt and hashes](evals/paired/solidity-2026-12-07/manifest.json) · [Original fixture rate](https://github.com/fonecc/web3-agent-skills/blob/e29d3e5acf971b99f46d553266c038a88b84b7a1/examples/solidity-audit-demo/test/MiniVaultSwap.t.sol#L24-L33) · [Zero-output check](examples/solidity-audit-demo/MiniVaultSwap.sol#L80-L81)
 
 ## Progressive Disclosure
 
@@ -166,10 +172,10 @@ From the checkout root, choose a command. First runs download pinned dependencie
 
 For actual skill selection, see the [Codex routing run and reproduction instructions](evals/README.md).
 
-## Roadmap (v1.1+)
+## Roadmap (v2.1+)
 
 - `token-2022-security` — extension policy, transfer hooks, and CPI account validation.
 - `erc4626-vault-auditor` — first-deposit inflation controls, share rounding, and solvency checks.
 - `mev-slippage-guard` — transaction ordering, quote validity, and settlement bounds.
 
-Star the repository to follow releases. Open a PR with a minimal fixture, clear trigger cases, and local validation results. [Contributing](CONTRIBUTING.md) · [MIT License](LICENSE)
+Star the repository or share feedback in [Discussions](https://github.com/fonecc/web3-agent-skills/discussions). For a PR, include a minimal fixture, clear trigger cases, and local validation results. [Contributing](CONTRIBUTING.md) · [MIT License](LICENSE)

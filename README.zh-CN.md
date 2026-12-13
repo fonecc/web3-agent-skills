@@ -2,8 +2,9 @@
 
 [English](README.md)
 
-让编程 Agent 帮你审计 Solidity 合约、迁移到 Solana Anchor、编写 Foundry 测试。
+让编程 Agent 帮你审计 Solidity 合约、审查 Solana Anchor 程序、把 EVM 合约迁移到 Anchor，或编写 Foundry 测试。
 
+[![CI](https://img.shields.io/github/actions/workflow/status/fonecc/web3-agent-skills/validate.yml?branch=main&label=CI)](https://github.com/fonecc/web3-agent-skills/actions/workflows/validate.yml)
 [![Claude Code、Cursor、Codex、Antigravity、Agent Skills Standard、MIT License](assets/compatibility.svg)](https://github.com/vercel-labs/skills/blob/main/docs/agents.md)
 
 ## 快速上手
@@ -55,6 +56,38 @@ cp -R ../web3-agent-skills/skills/. "$destination"/
 
 </details>
 
+## 为什么有效
+
+| 验证项 | 结果 | 对照条件 |
+| --- | --- | --- |
+| [代码评审得分](evals/paired/2026-12-13/renamed/README.md) | **23/36 → 35/36** | 同一份源码评审三轮，对比无技能和加载技能时的得分。 |
+| [默认技能选择命中率](evals/README.md) | **48/54 → 54/54** | Codex CLI 默认配置下，仅 Anchor 改名时命中 48 次。三个技能全部改名后，连续三轮均为 18/18。 |
+| [提现事件回归测试](examples/foundry-test-demo/README.md) | **漏检 → 检出** | 提现 2 ETH，事件却记录 0 ETH。两项基础测试仍通过，强化测试捕获了金额错误。 |
+
+<details>
+<summary>2026 年 12 月 7 日 · 历史评审得分和 MiniVaultSwap 补测建议原文对比</summary>
+
+下表使用提交 `2ef2ca6` 的源码和技能内容，每个示例做了一组 Codex 只读评审。两组收到相同的带行号源码和问题，实验组额外收到对应 Skill 及其参考材料。两个安全示例均已加固。评分认可有代码依据的结论，把已有防护误报为缺失会单独扣分。[六份完整输出、评分规则及逐项得分](evals/paired/README.md)
+
+| 示例 | 无 Skill | 加载 Skill |
+| --- | --- | --- |
+| MiniVaultSwap | **3/4**。识别了授权回退、报价可信度、余额差额和瞬态锁。 | **4/4**。进一步提出在同一交易内连续执行两次有效调用，验证锁已释放。 |
+| Anchor 托管 | **3/4**。识别了结算角色、CPI 后余额、关闭金库和保留状态。 | **4/4**。明确将 canonical seeds 与 CPI 签名关联；额外提出的付款方所有权问题仍待运行时验证。 |
+| Foundry 金库 | **3/4**。识别了精确断言和付款失败回滚的覆盖缺口。 | **4/4**。进一步区分了成功执行的 Handler 操作和提前返回的调用。 |
+
+### MiniVaultSwap 审计实录 · 还缺哪项测试？
+
+2026-12-07，两个独立的 Codex 会话（gpt-6.2-sol）收到相同的发布审计问题、合约、测试和构建文件。仅第二组额外收到 Solidity Security Guard 及其配套资料。两组都建议暂缓生产部署。下面摘录两组对补测的原话，减号为无 Skill 组，加号为带 Skill 组。
+
+```diff
+- Add coverage for successful permit, insufficient fallback allowance, callback reentrancy, quote and deadline boundaries, and depleted output inventory.
++ Request passing tests for real permit success, replay and insufficient allowance, nested callback rejection, multi-user custody covering aggregate credit, and settlement boundaries for quote age, expiry, mixed decimals, dust, and insufficient output reserves.
+```
+
+两组都提出要测报价边界。带 Skill 的一组具体点出了代币精度不同和极小金额两种情况。当时的示例报价固定为 `2e18`。新增的[舍入测试](examples/solidity-audit-demo/EXPECTED_FINDINGS.md#rounding-regression)用 `5e17` 验证输入 1 个最小单位时拒绝兑换、输入 2 个时正常结算。不同代币精度的组合仍待验证。 [无 Skill 原文](evals/paired/solidity-2026-12-07/solidity-without.md) · [带 Skill 原文](evals/paired/solidity-2026-12-07/solidity-with.md) · [提示词与哈希](evals/paired/solidity-2026-12-07/manifest.json) · [原始报价](https://github.com/fonecc/web3-agent-skills/blob/e29d3e5acf971b99f46d553266c038a88b84b7a1/examples/solidity-audit-demo/test/MiniVaultSwap.t.sol#L24-L33) · [零输出检查](examples/solidity-audit-demo/MiniVaultSwap.sol#L80-L81)
+
+</details>
+
 ## 技能总览
 
 <details>
@@ -75,33 +108,6 @@ cp -R ../web3-agent-skills/skills/. "$destination"/
 | [solidity-contract-security-audit](skills/solidity-contract-security-audit/SKILL.md) | 审计或重构 ERC20、Permit、AMM、闪电贷及代理合约 | 按实际到账记账，核对预言机和滑点，验证 Cancun 兼容性、UUPS 授权及存储布局 | “审计这个支持 Permit 的金库，核对 Cancun 重入锁和资产记账。” |
 | [solana-anchor-security-and-migration](skills/solana-anchor-security-and-migration/SKILL.md) | 将 EVM 合约迁移到 Anchor，或审查已有 Anchor Rust 代码 | 账户架构矩阵、Canonical PDA、签名者与 Owner 约束、CPI 后重读和 Token-2022 策略 | “把这个 Solidity 托管合约迁到 Anchor，列出账户、Seeds 和 CPI 权限。” |
 | [foundry-solidity-test-writing](skills/foundry-solidity-test-writing/SKILL.md) | 编写单测、Fuzz、Invariant 和 Fork 测试 | 精确匹配 revert 数据、事件字段与发射方，约束 Fuzz 输入，验证 Handler 可达性并固定 Fork 区块 | “为这个金库补精确 revert 断言和有状态偿付能力不变量。” |
-
-## 为什么有效
-
-**改名后有无技能对照**　三轮评审中，新名称分别为 **12/12、11/12、12/12**，合计 35/36。相同内容用旧名称复测为 36/36，无技能组为 23/36。新名称组唯一失分是 Anchor 回答漏讲结算转账后重读账户余额的步骤。[逐项得分与 27 份回答](evals/paired/2026-12-13/renamed/README.md) · [此前评审结果](evals/paired/2026-12-13/README.md)
-
-**自动触发**　使用 Codex CLI 0.177.4 的默认技能发现配置，Foundry 改名为 `foundry-solidity-test-writing` 后连续三轮均为 **18/18**，前两个名称各为 53/54。新名称在 Python 报告转换题的 10 次定向测试中也全部通过。[名称对照与完整评估](evals/README.md#comparing-three-foundry-names-under-default-discovery)
-
-### 12 月 7 日历史对照
-
-下表使用 提交 `2ef2ca6` 的源码和技能内容，每个示例做了一组 Codex 只读评审。两组收到相同的带行号源码和问题，实验组额外收到对应 Skill 及其参考材料。两个安全示例均已加固。评分认可有代码依据的结论，把已有防护误报为缺失会单独扣分。[六份完整输出、评分规则及逐项得分](evals/paired/README.md)
-
-| 示例 | 无 Skill | 加载 Skill |
-| --- | --- | --- |
-| MiniVaultSwap | **3/4**。识别了授权回退、报价可信度、余额差额和瞬态锁。 | **4/4**。进一步提出在同一交易内连续执行两次有效调用，验证锁已释放。 |
-| Anchor 托管 | **3/4**。识别了结算角色、CPI 后余额、关闭金库和保留状态。 | **4/4**。明确将 canonical seeds 与 CPI 签名关联；额外提出的付款方所有权问题仍待运行时验证。 |
-| Foundry 金库 | **3/4**。识别了精确断言和付款失败回滚的覆盖缺口。 | **4/4**。进一步区分了成功执行的 Handler 操作和提前返回的调用。 |
-
-### MiniVaultSwap 审计实录 · 还缺哪项测试？
-
-2026-12-07，两个独立的 Codex 会话（gpt-6.2-sol）收到相同的发布审计问题、合约、测试和构建文件。仅第二组额外收到 Solidity Security Guard 及其配套资料。两组都建议暂缓生产部署。下面摘录两组对补测的原话，减号为无 Skill 组，加号为带 Skill 组。
-
-```diff
-- Add coverage for successful permit, insufficient fallback allowance, callback reentrancy, quote and deadline boundaries, and depleted output inventory.
-+ Request passing tests for real permit success, replay and insufficient allowance, nested callback rejection, multi-user custody covering aggregate credit, and settlement boundaries for quote age, expiry, mixed decimals, dust, and insufficient output reserves.
-```
-
-两组都提出要测报价边界。带 Skill 的一组具体点出了代币精度不同和极小金额两种情况。当时的示例报价固定为 `2e18`。新增的[舍入测试](examples/solidity-audit-demo/EXPECTED_FINDINGS.md#rounding-regression)用 `5e17` 验证输入 1 个最小单位时拒绝兑换、输入 2 个时正常结算。不同代币精度的组合仍待验证。 [无 Skill 原文](evals/paired/solidity-2026-12-07/solidity-without.md) · [带 Skill 原文](evals/paired/solidity-2026-12-07/solidity-with.md) · [提示词与哈希](evals/paired/solidity-2026-12-07/manifest.json) · [原始报价](https://github.com/fonecc/web3-agent-skills/blob/e29d3e5acf971b99f46d553266c038a88b84b7a1/examples/solidity-audit-demo/test/MiniVaultSwap.t.sol#L24-L33) · [零输出检查](examples/solidity-audit-demo/MiniVaultSwap.sol#L80-L81)
 
 ## 渐进式披露
 
@@ -166,10 +172,10 @@ node examples/foundry-test-demo/event-regression.mjs
 
 实际技能选择结果及复跑命令见 [Codex 触发评估](evals/README.md)。
 
-## 路线图（v1.1+）
+## 路线图（v2.1+）
 
 - `token-2022-security`：扩展准入策略、转账钩子和 CPI 账户校验。
 - `erc4626-vault-auditor`：首次存款通胀防护、份额舍入和偿付能力检查。
 - `mev-slippage-guard`：交易排序、报价有效性和结算边界。
 
-欢迎 Star 关注发布进展，也欢迎提交含最小示例、明确触发用例和本地验证结果的 PR。[贡献指南](CONTRIBUTING.md) · [MIT 许可证](LICENSE)
+欢迎 Star 仓库，或到 [Discussions](https://github.com/fonecc/web3-agent-skills/discussions) 提问和反馈。提交 PR 时，请附上最小示例、明确的触发用例和本地验证结果。[贡献指南](CONTRIBUTING.md) · [MIT 许可证](LICENSE)
