@@ -5,6 +5,7 @@
 Audit Solidity contracts, review Solana Anchor programs, migrate EVM contracts to Anchor, and write Foundry tests with your coding agent.
 
 [![CI](https://img.shields.io/github/actions/workflow/status/fonecc/web3-agent-skills/validate.yml?branch=main&label=CI)](https://github.com/fonecc/web3-agent-skills/actions/workflows/validate.yml)
+[![Benchmarked with skill-trigger](https://img.shields.io/badge/Benchmarked%20with-skill--trigger-0969da)](https://github.com/fonecc/skill-trigger)
 [![Claude Code, Cursor, Codex, Antigravity, Agent Skills Standard, MIT License](assets/compatibility.svg)](https://github.com/vercel-labs/skills/blob/main/docs/agents.md)
 
 ## Quick start
@@ -87,6 +88,26 @@ On 2026-12-07, two fresh Codex sessions (gpt-6.2-sol) received the same release-
 Both reviews asked for quote-boundary tests. The second named mixed token decimals and dust. The original fixture always returned `2e18`. The new [dust test](examples/solidity-audit-demo/EXPECTED_FINDINGS.md#rounding-regression) uses `5e17` to check rejection at one input unit and settlement at two. Mixed token decimals remain untested. [Without Skill](evals/paired/solidity-2026-12-07/solidity-without.md) · [With Skill](evals/paired/solidity-2026-12-07/solidity-with.md) · [Prompt and hashes](evals/paired/solidity-2026-12-07/manifest.json) · [Original fixture rate](https://github.com/fonecc/web3-agent-skills/blob/e29d3e5acf971b99f46d553266c038a88b84b7a1/examples/solidity-audit-demo/test/MiniVaultSwap.t.sol#L24-L33) · [Zero-output check](examples/solidity-audit-demo/MiniVaultSwap.sol#L80-L81)
 
 </details>
+
+<!-- skill-trigger:start -->
+## skill-trigger [![skill-trigger](https://img.shields.io/badge/skill--trigger-Local%20routing%3A%20100%25-0969da)](https://github.com/fonecc/skill-trigger)
+
+Routing eligible: 3/3
+
+**Local routing** · Accuracy: 18/18 (100.0%) · Precision: 100.0% · Recall: 100.0% · F1: 100.0% · FPR: 0.0%
+
+| Skill | Lint | Est. Always-On | Est. Body | Budget Grade | Recall | FPR |
+| --- | --- | ---: | ---: | :---: | ---: | ---: |
+| foundry-solidity-test-writing | pass | 113 | 6029 | C | 100.0% | 0.0% |
+| solana-anchor-security-and-migration | pass | 131 | 6958 | C | 100.0% | 0.0% |
+| solidity-contract-security-audit | pass | 104 | 6720 | C | 100.0% | 0.0% |
+
+<sub>Benchmarked with [skill-trigger](https://github.com/fonecc/skill-trigger) · Mode: local · 18 cases</sub>
+<!-- skill-trigger:end -->
+
+This local simulation ranks skill names and descriptions against [18 prompts](evals/trigger-cases.json) using BM25. The [Codex benchmark](evals/README.md) measures which skills the agent actually loads.
+
+<!-- Refresh with npx @fonecc/skill-trigger ./skills --eval ../evals/trigger-cases.json --update-readme README.md -->
 
 ## Included Skills
 
