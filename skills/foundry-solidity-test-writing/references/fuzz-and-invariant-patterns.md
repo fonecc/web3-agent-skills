@@ -155,6 +155,18 @@ For comparing two share rates, choose checked full-precision math or cross-produ
 - Call the subject directly or capture campaign metrics before cleanup. Keep exit calls separate from generated selector counts and ghost flows. Verify final custody against permitted reserves or dust. Zero is appropriate for the closed, fee-free template.
 - For queued or conditional redemption, check the promised queue state and test completion under explicit eligibility and liquidity assumptions. Report the sampled states and limits. A successful campaign cannot establish universal liveness.
 
+### Replay a failure
+
+1. Save the smallest failing arguments or ordered calls with senders and values, the assertion and the observed mismatch. Record the revision, Forge and compiler versions, profile, worker count, seed, runs and depth. Record call isolation for transient state or gas comparisons.
+2. Recreate the starting state, including actor balances and any pinned fork. Note whether a persisted corpus or previous failures were loaded. Preserve those inputs separately before trying an empty cache in a fresh workspace.
+3. Run the minimized example as a deterministic test there. Confirm the same assertion fails for the same reason. A seed alone can produce a different sequence when workers, corpus or tool versions change.
+
+### Check assertion sensitivity
+
+Start from a passing test. In a disposable copy change one observable result, such as an event amount, a custom error argument or a claim delta. Rerun the focused test, verify the exact failing assertion, restore the fixture and confirm it passes. For stateful suites also check a populated exit and require successful generated actions across the campaign. A selector that only skips can still report many calls.
+
+If the installed Forge supports [mutation testing](https://www.getfoundry.sh/guides/mutation-testing), inspect the actual surviving changes. Report invalid, skipped and timed-out cases separately. Command success alone does not establish assertion sensitivity.
+
 ## Foundry configuration
 
 The following is a starting point. Pin the version and inspect resolved configuration with `forge config`. Adjust the campaign to the time budget and review relevant metrics.

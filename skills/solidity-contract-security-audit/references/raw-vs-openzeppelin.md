@@ -34,7 +34,16 @@ A locally named `raw` or `oz` directory is a teaching convention. Follow imports
 4. Compare struct member order, type, packing, and nested layout against the previously deployed version. Append compatible fields, keep the namespace identifier fixed, and validate with compiler storage-layout output and an upgrades validator.
 5. Review explicit assembly writes, retained linear slots, and reserved gaps separately. The annotation documents intent and enables tooling. The slot accessor and migration code determine actual storage behavior.
 6. Review inheritance changes for layout, method resolution, and initializer order. A layout-compatible inheritance change can still alter behavior.
-7. Use Solidity 0.8.24+ build info and ensure it contains the annotations from each relevant source when running namespace validation.
+7. Check that the compiler and validator support namespace validation and that build info includes annotations from each relevant source.
+
+## Upgrade comparison evidence
+
+For an existing proxy, trace its active implementation to the original build info. Identify the proposed build separately. Match each by source path, contract name, revision and build settings. A similarly named contract or a later local rebuild can describe a different layout.
+
+1. Use clean build info with AST and storage layouts for both versions. Keep previous build artifacts separate from regenerated outputs.
+2. In [OpenZeppelin Upgrades Core](https://docs.openzeppelin.com/upgrades-plugins/api-core), select the candidate with `--contract` and request `--requireReference`. Specify the old implementation via `--reference` or the candidate's `@custom:oz-upgrades-from`. For a separate previous build, use `--referenceBuildInfoDirs` and its directory prefix. In Foundry Upgrades check the resolved `referenceContract` or annotation.
+3. Record the actual comparison pair, tool version, exclusions and waived checks. A required reference proves presence only. Verify its identity against the deployment record. No reference, an unrelated reference or `--unsafeSkipStorageCheck` leaves the intended layout **unverified**, regardless of exit status.
+4. Distinguish a failed comparison from a missing comparison. A successful match establishes layout compatibility for that pair only. Verify initialization, permissions and preservation of existing state through the intended upgrade path separately.
 
 ## Errors, configuration, and permissions
 

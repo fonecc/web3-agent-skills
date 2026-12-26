@@ -60,8 +60,8 @@ cp -R ../web3-agent-skills/skills/. "$destination"/
 
 | 验证项 | 结果 | 对照条件 |
 | --- | --- | --- |
-| [代码评审得分](evals/paired/2026-12-13/renamed/README.md) | **23/36 → 35/36** | 同一份源码评审三轮，对比无技能和加载技能时的得分。 |
-| [默认技能选择命中率](evals/README.md) | **48/54 → 54/54** | Codex CLI 默认配置下，仅 Anchor 改名时命中 48 次。三个技能全部改名后，连续三轮均为 18/18。 |
+| [代码评审得分](evals/v2.1.0/README.md#source-reviews) | **24/36 → 36/36** | 同一份源码评审三轮，对比无技能和加载 v2.1 技能时的得分。加载 v2.0 技能的基线为 35/36。 |
+| [默认技能选择命中率](evals/v2.1.0/README.md#skill-selection) | **54/54 → 54/54** | 新旧两版在原始 18 题上三轮均全中。[扩展集](evals/trigger-extended.json)各跑一轮，从 23/24 提至 24/24。 |
 | [提现事件回归测试](examples/foundry-test-demo/README.md) | **漏检 → 检出** | 提现 2 ETH，事件却记录 0 ETH。两项基础测试仍通过，强化测试捕获了金额错误。 |
 
 <details>
@@ -113,11 +113,11 @@ cp -R ../web3-agent-skills/skills/. "$destination"/
 
 ```mermaid
 flowchart LR
-    M["元数据 · 每个技能约 100 tokens"] -->|任务匹配| S["SKILL.md · 约 300 行"]
+    M["元数据 · 每个技能约 100 tokens"] -->|任务匹配| S["SKILL.md · 约 260 行"]
     S -->|按需打开| R["references/ 和 assets/"]
 ```
 
-发现技能时读取名称和描述。任务匹配后才加载对应入口，再按需打开参考资料与模板。单点问题直接回答，完整评审使用报告或矩阵。[同类技能调研与改进依据](docs/skill-comparison.md) · [Agent Skills 规范](https://agentskills.io/specification)
+部分客户端在发现阶段只展示技能名和路径。单独评审编译配置时，可以点名技能，例如“用 solidity-contract-security-audit 评审 solc 版本与锁定的 OpenZeppelin 依赖是否兼容”。加载入口后，Agent 再按需打开参考资料与模板。[同类技能调研与改进依据](docs/skill-comparison.md) · [Agent Skills 规范](https://agentskills.io/specification)
 
 ## 试跑内置示例
 
@@ -131,7 +131,7 @@ npx skills add ./
 
 **第一个演示：发现提现事件金额错误**
 
-在装好 Node.js 24、Git 和 Foundry 1.7.1 后，从克隆仓库的根目录运行。原版 12 项测试全部通过。脚本会按 Handler 方法列出 1,024 次调用中成功改变状态和跳过的次数。脚本只在临时副本里把提现事件的金额改为零，两项弱测试仍然通过，强化测试会报出具体金额不匹配。
+在装好 Node.js 24、Git 和 Foundry 1.7.1 后，从克隆仓库的根目录运行。脚本运行 12 项示例测试和两份分发模板里的 7 项测试，再在临时副本中逐项改变行为。把提现事件的金额改为零后，两项弱测试仍通过，强化测试能指出金额不符。另外四项验证覆盖错误参数、记账、全额赎回和 Handler 实际成功次数。
 
 ```sh
 node examples/foundry-test-demo/event-regression.mjs
@@ -166,13 +166,13 @@ node examples/foundry-test-demo/event-regression.mjs
 
 | 示例 | 命令 | 可验证的结果 |
 | --- | --- | --- |
-| Solidity · Node.js 24、npm 和 Foundry | `(cd examples/solidity-audit-demo && npm ci && npm test)` | Cancun 下运行七项检查，覆盖已有授权回退、报价边界、小额舍入、精确到账、同一交易连续调用，以及提现和兑换少付时的回滚。 |
-| Anchor · 稳定版 Rust/Cargo、Anchor CLI 0.31.1、cargo-build-sbf 4.4.0、支持 venv 的 Python 3.10+ | `sh examples/anchor-migration-demo/run.sh` | 验证主机序列化、SBF 构建与 IDL。放款和退款均检查签名角色、收款方错误时的拒绝及状态保留，再验证正常结算和租金去向。 |
-| Foundry 测试 · Foundry | 按[两套测试的对照说明](examples/foundry-test-demo/README.md)运行。 | 比较两套测试，并在每轮不变量测试结束后按单次提现上限取回全部余额。 |
+| Solidity · Node.js 24、npm 和 Foundry | `(cd examples/solidity-audit-demo && npm ci --ignore-scripts && npm test && npm run test:compat)` | 8 项 Forge 测试覆盖原金库行为与 ERC-1271 钱包授权变更。另测 0.8.24 和 0.9.0 编译器约束及 OpenZeppelin 升级比较基线。 |
+| Anchor · 稳定版 Rust/Cargo、Anchor CLI 0.31.1、cargo-build-sbf 4.4.0、支持 venv 的 Python 3.10+ | `sh examples/anchor-migration-demo/run.sh && sh examples/anchor-migration-demo/check-v1.sh` | 0.31.1 和 1.2.2 各跑四项 LiteSVM 测试，验证放款、退款、余额盈余和整笔回滚。新版沿用旧客户端 IDL。 |
+| Foundry 测试 · Foundry | `node examples/foundry-test-demo/event-regression.mjs` | 验证[两套示例及两份分发模板](examples/foundry-test-demo/README.md)，检查五项行为变更，恢复后重跑。 |
 
 实际技能选择结果及复跑命令见 [Codex 触发评估](evals/README.md)。
 
-## 路线图（v2.1+）
+## 路线图（v2.2+）
 
 - `token-2022-security`：扩展准入策略、转账钩子和 CPI 账户校验。
 - `erc4626-vault-auditor`：首次存款通胀防护、份额舍入和偿付能力检查。

@@ -2,19 +2,27 @@
 
 ## First run
 
-From the checkout root, run the event comparison with Node.js 24, Git and Foundry 1.7.1:
+From the checkout root, run the regression checks with Node.js 24, Git and Foundry 1.7.1.
 
 ```sh
 node examples/foundry-test-demo/event-regression.mjs
 ```
 
-The runner builds the original [SimpleSavings](SimpleSavings.sol) with Solidity 0.8.24, then changes the withdrawal event amount to zero in a temporary copy. It reuses a local forge-std installation or fetches v1.16.1. A successful run prints three results:
+The runner uses Solidity 0.8.24, one Forge thread and seed `0x21` in a fresh temporary workspace. It reuses a local forge-std installation or fetches v1.16.1. CI uses v1.16.1. All 12 original tests and seven tests from the distributed [unit](../../skills/foundry-solidity-test-writing/assets/test-suite-template.sol) and [invariant](../../skills/foundry-solidity-test-writing/assets/handler-invariant-template.sol) templates must pass.
 
-1. All 12 original tests pass. For each selector the runner prints attempts, successful state changes and skips over 32 runs of depth 32. It requires a successful generated action per selector and reconciles the totals with Forge, excluding setup and final withdrawals.
-2. Both weak tests still pass with the incorrect event amount.
-3. The hardened withdrawal test reports a log data mismatch between the expected amount and zero.
+The runner changes one behavior at a time in disposable copies. It checks each failure against the expected test and reason, restores the sources and reruns all 19 tests. CI uses the same command.
 
-The runner checks the failing test's identity and reason before returning success. CI executes this same command on pushes and pull requests.
+| Change | Expected observation |
+| --- | --- |
+| Log zero for a withdrawal of 2 ETH | Both weak tests pass. The hardened event assertion detects the wrong data. |
+| Report zero as the requested amount in `WithdrawalLimit` | The exact revert check expects the cap plus one wei. |
+| Leave one extra wei in aggregate claims | The withdrawal test reports an incorrect total claim delta. |
+| Reject full redemption in the invariant template | The partial withdrawal still works. The deterministic final exit fails on the remaining 1 ETH claim. |
+| Skip every generated withdrawal in the savings handler | The accounting invariant passes. The runner rejects the campaign because no withdrawal succeeded. |
+
+### Which calls count?
+
+The savings campaign reconciles attempts, successful transitions and skips for each selector with Forge across 32 runs of depth 32. Setup and final withdrawals are excluded. The template opens a position through the same deposit helper used by the handler, preserving the initial receipt in ghost accounting while starting the campaign counters at zero. Its deterministic test checks the counters before generated actions and after closing all positions.
 
 ### Can each saver exit?
 

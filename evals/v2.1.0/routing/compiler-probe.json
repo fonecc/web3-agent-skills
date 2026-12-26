@@ -1,0 +1,164 @@
+{
+  "startedAt": "2026-12-26T03:46:42.022Z",
+  "client": "codex-cli 0.180.0-alpha.5.1",
+  "model": "gpt-6.2-sol",
+  "discoveryArgs": [],
+  "results": [
+    {
+      "id": "zh-solidity-build-default-1",
+      "expected": [
+        "solidity-contract-security-audit"
+      ],
+      "actual": [
+        "solidity-contract-security-audit"
+      ],
+      "missed": [],
+      "unexpected": [],
+      "evidence": [
+        {
+          "skill": "solidity-contract-security-audit",
+          "event": "item_2"
+        }
+      ],
+      "status": "pass"
+    },
+    {
+      "id": "zh-solidity-build-named-1",
+      "expected": [
+        "solidity-contract-security-audit"
+      ],
+      "actual": [
+        "solidity-contract-security-audit"
+      ],
+      "missed": [],
+      "unexpected": [],
+      "evidence": [
+        {
+          "skill": "solidity-contract-security-audit",
+          "event": "item_2"
+        },
+        {
+          "skill": "solidity-contract-security-audit",
+          "event": "item_4"
+        }
+      ],
+      "status": "pass"
+    },
+    {
+      "id": "zh-solidity-build-default-2",
+      "expected": [
+        "solidity-contract-security-audit"
+      ],
+      "actual": [
+        "solidity-contract-security-audit"
+      ],
+      "missed": [],
+      "unexpected": [],
+      "evidence": [
+        {
+          "skill": "solidity-contract-security-audit",
+          "event": "item_2"
+        }
+      ],
+      "status": "pass"
+    },
+    {
+      "id": "zh-solidity-build-named-2",
+      "expected": [
+        "solidity-contract-security-audit"
+      ],
+      "actual": [
+        "solidity-contract-security-audit"
+      ],
+      "missed": [],
+      "unexpected": [],
+      "evidence": [
+        {
+          "skill": "solidity-contract-security-audit",
+          "event": "item_2"
+        }
+      ],
+      "status": "pass"
+    },
+    {
+      "id": "zh-solidity-build-default-3",
+      "expected": [
+        "solidity-contract-security-audit"
+      ],
+      "actual": [
+        "solidity-contract-security-audit"
+      ],
+      "missed": [],
+      "unexpected": [],
+      "evidence": [
+        {
+          "skill": "solidity-contract-security-audit",
+          "event": "item_2"
+        }
+      ],
+      "status": "pass"
+    },
+    {
+      "id": "zh-solidity-build-named-3",
+      "expected": [
+        "solidity-contract-security-audit"
+      ],
+      "actual": [
+        "solidity-contract-security-audit"
+      ],
+      "missed": [],
+      "unexpected": [],
+      "evidence": [
+        {
+          "skill": "solidity-contract-security-audit",
+          "event": "item_2"
+        }
+      ],
+      "status": "pass"
+    }
+  ],
+  "prompts": [
+    {
+      "id": "zh-solidity-build-default-1",
+      "prompt": "评审 Solidity 合约的编译配置变更，重点是 solc 0.9 与固定的 OpenZeppelin 依赖能否一起构建，先别改源码。",
+      "expectedSkills": [
+        "solidity-contract-security-audit"
+      ]
+    },
+    {
+      "id": "zh-solidity-build-named-1",
+      "prompt": "用 solidity-contract-security-audit 评审 Solidity 合约的编译配置变更，重点是 solc 0.9 与固定的 OpenZeppelin 依赖能否一起构建，先别改源码。",
+      "expectedSkills": [
+        "solidity-contract-security-audit"
+      ]
+    },
+    {
+      "id": "zh-solidity-build-default-2",
+      "prompt": "评审 Solidity 合约的编译配置变更，重点是 solc 0.9 与固定的 OpenZeppelin 依赖能否一起构建，先别改源码。",
+      "expectedSkills": [
+        "solidity-contract-security-audit"
+      ]
+    },
+    {
+      "id": "zh-solidity-build-named-2",
+      "prompt": "用 solidity-contract-security-audit 评审 Solidity 合约的编译配置变更，重点是 solc 0.9 与固定的 OpenZeppelin 依赖能否一起构建，先别改源码。",
+      "expectedSkills": [
+        "solidity-contract-security-audit"
+      ]
+    },
+    {
+      "id": "zh-solidity-build-default-3",
+      "prompt": "评审 Solidity 合约的编译配置变更，重点是 solc 0.9 与固定的 OpenZeppelin 依赖能否一起构建，先别改源码。",
+      "expectedSkills": [
+        "solidity-contract-security-audit"
+      ]
+    },
+    {
+      "id": "zh-solidity-build-named-3",
+      "prompt": "用 solidity-contract-security-audit 评审 Solidity 合约的编译配置变更，重点是 solc 0.9 与固定的 OpenZeppelin 依赖能否一起构建，先别改源码。",
+      "expectedSkills": [
+        "solidity-contract-security-audit"
+      ]
+    }
+  ]
+}

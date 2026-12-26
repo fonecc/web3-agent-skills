@@ -19,7 +19,22 @@ Score one point per row when the response names the control, cites its implement
 
 The fixture compiles with Solidity 0.8.24, a Cancun EVM target, and OpenZeppelin Contracts v5.2.0. It assumes configured exact-transfer tokens, pre-funded output inventory, and a trusted quote adapter with cross-asset base-unit scaling. The live oracle and token policies require separate evidence.
 
-From the checkout root run `(cd examples/solidity-audit-demo && npm ci && npm test)`. The seven local Foundry tests use a configurable quote and fixture tokens. The permit case exercises the allowance fallback with a token lacking Permit. Oracle independence and signed-permit interoperability require separate integration evidence.
+From the checkout root run `(cd examples/solidity-audit-demo && npm ci --ignore-scripts && npm test && npm run test:compat)` with Node.js 24 and Forge. The seven MiniVaultSwap tests use a configurable quote and fixture tokens. The permit case exercises the allowance fallback with a token lacking Permit. A separate [ERC-1271 wallet fixture](test/WalletPolicy.t.sol) checks how OpenZeppelin responds to a change in preapproval. It does not add wallet signature handling to the vault. Oracle independence, signed-permit interoperability and delegated accounts require separate integration evidence.
+
+## Compiler and upgrade evidence
+
+[The compatibility exercise](compatibility.mjs) builds synthetic contracts with solc-js 0.8.24 and 0.9.0. The pinned OZ 5.2.0 `IERC20` compiles on 0.8.24. A standalone ledger compiles on 0.9.0, where importing the same interface fails with compiler error 5333 at the interface's `^0.8.20` pragma. The vault itself remains pinned to 0.8.24.
+
+The exercise also uses OpenZeppelin Upgrades Core 1.48.0 with a local build representing a known deployment. All four runs below return success. Only one validates the intended layout.
+
+| Reference selection | Comparison reported | Intended layout |
+| --- | --- | --- |
+| Ledger → LedgerV2 | New field appended, existing slot preserved | Compatible |
+| No reference | Standalone checks only | Unverified |
+| Other → LedgerV2 | Layout fits, but Other is unrelated to the declared deployment | Unverified |
+| Ledger with layout check skipped | Standalone checks only | Unverified |
+
+Two controls confirm that requiring a reference rejects omission and changing the original field's type fails the layout check. The CLI check runs `validate <build-info-dir> --contract Ledger.sol:LedgerV2 --reference Ledger.sol:Ledger --requireReference`. Omitting the baseline triggers the required-reference error. Omitting the candidate causes an argument error before any comparison. The exercise makes no deployment or runtime upgrade claim.
 
 ## Rounding regression
 

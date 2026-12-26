@@ -5,9 +5,10 @@ import { fileURLToPath } from 'node:url';
 const skillsDir = fileURLToPath(new URL('../skills/', import.meta.url));
 const repositoryDir = fileURLToPath(new URL('../', import.meta.url));
 const triggerCasesPath = 'evals/trigger-cases.json';
+const extendedCasesPath = 'evals/trigger-extended.json';
 const requiredExamples = {
-  'solidity-audit-demo': ['MiniVaultSwap.sol', 'EXPECTED_FINDINGS.md', 'foundry.toml', 'package.json', 'package-lock.json', 'test/MiniVaultSwap.t.sol'],
-  'anchor-migration-demo': ['Escrow.sol', 'escrow.rs', 'EXPECTED_REVIEW.md', 'Cargo.toml', 'Cargo.lock', 'Anchor.toml', 'src/lib.rs', 'run.sh', 'tests/space.rs', 'tests/settlement.py'],
+  'solidity-audit-demo': ['MiniVaultSwap.sol', 'EXPECTED_FINDINGS.md', 'foundry.toml', 'package.json', 'package-lock.json', 'test/MiniVaultSwap.t.sol', 'test/WalletPolicy.t.sol', 'compatibility.mjs'],
+  'anchor-migration-demo': ['Escrow.sol', 'escrow.rs', 'EXPECTED_REVIEW.md', 'Cargo.toml', 'Cargo.lock', 'Anchor.toml', 'src/lib.rs', 'run.sh', 'tests/space.rs', 'tests/settlement.py', 'anchor-v1.lock', 'check-v1.sh'],
   'foundry-test-demo': ['SimpleSavings.sol', 'WeakBaseline.t.sol', 'HardenedSuite.t.sol', 'README.md', 'foundry.toml', 'event-regression.mjs'],
 };
 const namePattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -223,20 +224,22 @@ function validateSkill(directory) {
   return errors;
 }
 
-function validateTriggerCases(skills) {
-  const filename = join(repositoryDir, triggerCasesPath);
+function validateTriggerCases(skills, path) {
+  const extended = path === extendedCasesPath;
+  const filename = join(repositoryDir, path);
   let cases;
   try {
     if (!statSync(filename).isFile()) return ['Expected a regular JSON file.'];
     cases = JSON.parse(readFileSync(filename, 'utf8'));
   } catch (error) {
     if (error instanceof SyntaxError) return ['Invalid JSON: ' + error.message];
-    if (error.code === 'ENOENT') return ['Missing ' + triggerCasesPath];
+    if (error.code === 'ENOENT') return ['Missing ' + path];
     return ['Cannot read trigger cases: ' + error.message];
   }
   if (!Array.isArray(cases)) return ['Expected a JSON array of trigger case objects.'];
 
   const errors = [];
+  if (extended && cases.length !== 24) errors.push('Expected 24 extended cases.');
   const ids = new Set();
   const counts = new Map(skills.map(skill => [skill, { positive: 0, negative: 0 }]));
   for (const [index, entry] of cases.entries()) {
@@ -251,19 +254,28 @@ function validateTriggerCases(skills) {
     else if (ids.has(id.trim())) errors.push(label + 'duplicate id "' + id + '".');
     else ids.add(id.trim());
 
-    const count = counts.get(skill);
-    if (typeof skill !== 'string') errors.push(label + 'skill must be a string.');
-    else if (!count) errors.push(label + 'unknown skill "' + skill + '".');
     if (typeof prompt !== 'string' || !prompt.trim()) errors.push(label + 'prompt must be a nonempty string.');
     if (!Array.isArray(expectedSkills) || expectedSkills.some(name => !counts.has(name))) {
       errors.push(label + 'expectedSkills must list known skills.');
-    } else if (new Set(expectedSkills).size !== expectedSkills.length || expectedSkills.includes(skill) !== shouldActivate) {
+    } else if (new Set(expectedSkills).size !== expectedSkills.length || (!extended && expectedSkills.includes(skill) !== shouldActivate)) {
       errors.push(label + 'expectedSkills must be unique and agree with shouldActivate.');
     }
+    if (extended) {
+      if (entry.peers !== undefined && typeof entry.peers !== 'boolean') errors.push(label + 'peers must be a boolean.');
+      if (entry.sources !== undefined && (!Array.isArray(entry.sources) || entry.sources.some(source =>
+        !Object.entries(requiredExamples).some(([demo, files]) => files.some(file => source === demo + '/' + file))))) {
+        errors.push(label + 'sources must list known example files.');
+      }
+      continue;
+    }
+    const count = counts.get(skill);
+    if (typeof skill !== 'string') errors.push(label + 'skill must be a string.');
+    else if (!count) errors.push(label + 'unknown skill "' + skill + '".');
     if (typeof shouldActivate !== 'boolean') errors.push(label + 'shouldActivate must be a boolean.');
     else if (count) count[shouldActivate ? 'positive' : 'negative']++;
   }
 
+  if (extended) return errors;
   for (const [skill, { positive, negative }] of counts) {
     if (positive !== 4 || negative !== 2) {
       errors.push(skill + ' must have 4 positive and 2 negative cases (found ' + positive + ' and ' + negative + ').');
@@ -305,7 +317,9 @@ function main() {
   for (const directory of directories) {
     results.push(['skills/' + directory, validateSkill(directory)]);
   }
-  results.push([triggerCasesPath, validateTriggerCases(directories)]);
+  for (const path of [triggerCasesPath, extendedCasesPath]) {
+    results.push([path, validateTriggerCases(directories, path)]);
+  }
   for (const [demo, files] of Object.entries(requiredExamples)) {
     const directory = 'examples/' + demo;
     results.push([directory, validateExample(directory, files)]);

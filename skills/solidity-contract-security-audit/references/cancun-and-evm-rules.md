@@ -6,12 +6,17 @@ Open this reference for deployment compatibility, transient state, contract life
 
 | Control | Review decision |
 | --- | --- |
-| Version | Pin an exact Solidity 0.8.24+ compiler for new code and check every resolved import's pragma. |
+| Version | Recover the exact compiler from build info or the build command. Intersect all source and imported version ranges for each artifact. |
 | Compilation | Pin `evmVersion` in each artifact-producing build profile. Solidity 0.8.24 exposes `TLOAD`, `TSTORE`, and `MCOPY` in assembly when targeting Cancun. |
 | Deployment | Compare the target configuration with the fork features documented by each deployment chain, including L2s. Use the intended block or release horizon and record the evidence source. |
 | Execution | Inspect reachable code in creation and runtime artifacts, including linked and factory-created code. A chain's fork rules determine execution semantics even for bytecode compiled with an older target. |
 
 When shipping one artifact, target the common supported instruction set and use compatible implementations throughout. For separate artifacts, pin the profile and compiler per target and test each selected binary in a matching local environment.
+
+- **Existing 0.8.x build.** Keep compatible pins. Check feature availability on the pinned compiler. The Cancun example below targets the 0.8 line.
+- **0.9.x build or migration.** Review [breaking changes](https://docs.soliditylang.org/en/v0.9.0/090-breaking-changes.html), including the removal of ABI coder v1. Rebuild with the intended profile and compare ABI, errors, storage and test outcomes to the previous build.
+- **Conflict or missing evidence.** For example, a source pinned to 0.9.0 cannot import a library requiring `^0.8.20`. Name both files and constraints. Keep the gap open until compatible sources compile together. Avoid widening third-party pragmas or silently changing the project compiler.
+- **Compiler advisories.** Match the [official compiler records](https://docs.soliditylang.org/en/latest/bugs.html) to the actual release, optimizer, IR, EVM target and relevant language features. A version match alone warrants a compatibility check. Report which conditions were verified and which remain unknown.
 
 ### Shanghai `PUSH0` and L2s
 

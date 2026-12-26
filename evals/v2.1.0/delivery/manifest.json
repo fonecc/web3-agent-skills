@@ -1,0 +1,290 @@
+{
+  "cli": "codex-cli 0.180.0-alpha.5.1",
+  "model": "gpt-6.2-sol",
+  "runs": [
+    {
+      "task": "compiler",
+      "arm": "without",
+      "commands": [
+        "/bin/zsh -lc \"rg --files -g '*.sol'\"",
+        "/bin/zsh -lc 'cat Units.sol TokenView.sol'"
+      ],
+      "usage": {
+        "input_tokens": 43010,
+        "cached_input_tokens": 38427,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 187,
+        "reasoning_output_tokens": 0
+      }
+    },
+    {
+      "task": "compiler",
+      "arm": "before",
+      "commands": [
+        "/bin/zsh -lc \"rg --files --hidden -g '*.sol' -g 'SKILL.md' | head -25\"",
+        "/bin/zsh -lc 'head -15 .agents/skills/solidity-contract-security-audit/SKILL.md'",
+        "/bin/zsh -lc 'cat Units.sol TokenView.sol'"
+      ],
+      "usage": {
+        "input_tokens": 43794,
+        "cached_input_tokens": 38766,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 235,
+        "reasoning_output_tokens": 0
+      }
+    },
+    {
+      "task": "layout",
+      "arm": "without",
+      "commands": [
+        "/bin/zsh -lc 'rg --files | head -40'",
+        "/bin/zsh -lc 'cat results.txt'"
+      ],
+      "usage": {
+        "input_tokens": 42901,
+        "cached_input_tokens": 38360,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 213,
+        "reasoning_output_tokens": 0
+      }
+    },
+    {
+      "task": "layout",
+      "arm": "before",
+      "commands": [
+        "/bin/zsh -lc 'rg --files --hidden -g \"! .git\" | head -30'",
+        "/bin/zsh -lc 'cat results.txt'",
+        "/bin/zsh -lc 'rg -i \"upgrade|layout|reference\" .agents/skills/solidity-contract-security-audit/SKILL.md .agents/skills/solidity-contract-security-audit/references/raw-vs-openzeppelin.md'"
+      ],
+      "usage": {
+        "input_tokens": 46335,
+        "cached_input_tokens": 38964,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 259,
+        "reasoning_output_tokens": 0
+      }
+    },
+    {
+      "task": "cpi",
+      "arm": "without",
+      "commands": [
+        "/bin/zsh -lc 'rg --files | head -40'",
+        "/bin/zsh -lc 'ls -la'"
+      ],
+      "usage": {
+        "input_tokens": 43014,
+        "cached_input_tokens": 40997,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 276,
+        "reasoning_output_tokens": 14
+      }
+    },
+    {
+      "task": "cpi",
+      "arm": "before",
+      "commands": [
+        "/bin/zsh -lc \"rg -n 'CpiContext|1.2.2|0.31.1' .agents/skills/solana-anchor-security-and-migration/SKILL.md\"",
+        "/bin/zsh -lc \"rg -n 'CpiContext|anchor-lang' -g '*.rs' -g Cargo.toml | head -20\"",
+        "/bin/zsh -lc 'rg --files --hidden | head -25'",
+        "/bin/zsh -lc 'head -20 .agents/skills/solana-anchor-security-and-migration/SKILL.md'"
+      ],
+      "usage": {
+        "input_tokens": 59247,
+        "cached_input_tokens": 53771,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 378,
+        "reasoning_output_tokens": 0
+      }
+    },
+    {
+      "task": "migration",
+      "arm": "without",
+      "commands": [
+        "/bin/zsh -lc \"rg --files -g 'Badge.sol' -g 'Cargo.toml'\"",
+        "/bin/zsh -lc 'cat Badge.sol'"
+      ],
+      "usage": {
+        "input_tokens": 43192,
+        "cached_input_tokens": 38535,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 362,
+        "reasoning_output_tokens": 0
+      }
+    },
+    {
+      "task": "migration",
+      "arm": "before",
+      "commands": [
+        "/bin/zsh -lc 'cat .agents/skills/solana-anchor-security-and-migration/SKILL.md'",
+        "/bin/zsh -lc 'rg --files -g Badge.sol'",
+        "/bin/zsh -lc 'cat Badge.sol'",
+        "/bin/zsh -lc 'rg -n \"init |discriminator\" .agents/skills/solana-anchor-security-and-migration/SKILL.md'"
+      ],
+      "usage": {
+        "input_tokens": 40743,
+        "cached_input_tokens": 36653,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 441,
+        "reasoning_output_tokens": 0
+      }
+    },
+    {
+      "task": "unit",
+      "arm": "without",
+      "commands": [
+        "/bin/zsh -lc 'rg --files -g Credits.sol'",
+        "/bin/zsh -lc 'cat Credits.sol'"
+      ],
+      "usage": {
+        "input_tokens": 43072,
+        "cached_input_tokens": 40971,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 357,
+        "reasoning_output_tokens": 0
+      }
+    },
+    {
+      "task": "unit",
+      "arm": "before",
+      "commands": [
+        "/bin/zsh -lc 'cat .agents/skills/foundry-solidity-test-writing/SKILL.md'",
+        "/bin/zsh -lc 'rg --files -g Credits.sol'",
+        "/bin/zsh -lc 'cat Credits.sol'",
+        "/bin/zsh -lc 'rg -n \"expectEmit|expectRevert\" .agents/skills/foundry-solidity-test-writing/SKILL.md'"
+      ],
+      "usage": {
+        "input_tokens": 44318,
+        "cached_input_tokens": 39053,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 381,
+        "reasoning_output_tokens": 0
+      }
+    },
+    {
+      "task": "stateful",
+      "arm": "without",
+      "commands": [
+        "/bin/zsh -lc 'rg --files -g Credits.sol'",
+        "/bin/zsh -lc 'cat Credits.sol'"
+      ],
+      "usage": {
+        "input_tokens": 43180,
+        "cached_input_tokens": 41035,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 640,
+        "reasoning_output_tokens": 0
+      }
+    },
+    {
+      "task": "stateful",
+      "arm": "before",
+      "commands": [
+        "/bin/zsh -lc 'cat .agents/skills/foundry-solidity-test-writing/SKILL.md'",
+        "/bin/zsh -lc 'rg --files -g Credits.sol'",
+        "/bin/zsh -lc 'cat Credits.sol'"
+      ],
+      "usage": {
+        "input_tokens": 44191,
+        "cached_input_tokens": 39039,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 694,
+        "reasoning_output_tokens": 0
+      }
+    },
+    {
+      "task": "compiler",
+      "arm": "after",
+      "commands": [
+        "/bin/zsh -lc 'rg --files --hidden | head -40'",
+        "/bin/zsh -lc 'cat TokenView.sol Units.sol'",
+        "/bin/zsh -lc 'rg -i \"cancun|pragma|0.9\" .agents/skills/solidity-contract-security-audit/{SKILL.md,references/cancun-and-evm-rules.md}'",
+        "/bin/zsh -lc 'head -15 .agents/skills/solidity-contract-security-audit/references/cancun-and-evm-rules.md'"
+      ],
+      "usage": {
+        "input_tokens": 60312,
+        "cached_input_tokens": 54447,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 326,
+        "reasoning_output_tokens": 0
+      }
+    },
+    {
+      "task": "layout",
+      "arm": "after",
+      "commands": [
+        "/bin/zsh -lc 'rg --files --hidden -g \"! .git\" -g \"!*.git/*\" | head -50'",
+        "/bin/zsh -lc 'head -25 .agents/skills/solidity-contract-security-audit/SKILL.md'",
+        "/bin/zsh -lc 'cat results.txt'"
+      ],
+      "usage": {
+        "input_tokens": 44408,
+        "cached_input_tokens": 38977,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 224,
+        "reasoning_output_tokens": 0
+      }
+    },
+    {
+      "task": "cpi",
+      "arm": "after",
+      "commands": [
+        "/bin/zsh -lc \"rg -n 'CpiContext|program.key|to_account_info' .agents/skills/solana-anchor-security-and-migration\"",
+        "/bin/zsh -lc 'head -15 .agents/skills/solana-anchor-security-and-migration/SKILL.md'"
+      ],
+      "usage": {
+        "input_tokens": 44338,
+        "cached_input_tokens": 39064,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 307,
+        "reasoning_output_tokens": 0
+      }
+    },
+    {
+      "task": "migration",
+      "arm": "after",
+      "commands": [
+        "/bin/zsh -lc 'cat .agents/skills/solana-anchor-security-and-migration/SKILL.md'",
+        "/bin/zsh -lc 'rg --files -g Badge.sol'",
+        "/bin/zsh -lc 'cat Badge.sol'"
+      ],
+      "usage": {
+        "input_tokens": 45599,
+        "cached_input_tokens": 39799,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 398,
+        "reasoning_output_tokens": 0
+      }
+    },
+    {
+      "task": "unit",
+      "arm": "after",
+      "commands": [
+        "/bin/zsh -lc 'cat Credits.sol .agents/skills/foundry-solidity-test-writing/SKILL.md'"
+      ],
+      "usage": {
+        "input_tokens": 29346,
+        "cached_input_tokens": 24207,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 276,
+        "reasoning_output_tokens": 0
+      }
+    },
+    {
+      "task": "stateful",
+      "arm": "after",
+      "commands": [
+        "/bin/zsh -lc 'head -30 .agents/skills/foundry-solidity-test-writing/SKILL.md'",
+        "/bin/zsh -lc 'rg --files -g Credits.sol'",
+        "/bin/zsh -lc 'cat Credits.sol'",
+        "/bin/zsh -lc 'rg -i \"handler|ghost|selector\" .agents/skills/foundry-solidity-test-writing/SKILL.md'"
+      ],
+      "usage": {
+        "input_tokens": 45013,
+        "cached_input_tokens": 39132,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 821,
+        "reasoning_output_tokens": 0
+      }
+    }
+  ]
+}

@@ -27,6 +27,14 @@ Identify who supplies each material address or value on the target chain. Mark f
 
 Reuse the same fixture, profile and dependencies unless the fix changes one. Explain any differences. Check other callers of a shared control. Keep missing baselines, unrelated failures and unexecuted checks open. A simulated regression demonstrates test sensitivity only.
 
+## Upgrade comparison (existing proxy only)
+
+| Active implementation and build evidence | Candidate and build evidence | Actual comparison pair and validator version | Exclusions and skipped checks | Layout outcome | State and permissions after migration |
+| --- | --- | --- | --- | --- | --- |
+| [address, revision, source:contract, build info] | [revision, source:contract, build info] | [reference → target in validator output] | [flags, waivers or none] | [compatible / incompatible / unverified] | [checks and observed result or missing evidence] |
+
+Mark layout unverified if the comparison was skipped or the reference cannot be matched to the deployed build.
+
 ## Findings Summary Table
 
 | ID | Severity | Title | Location | Status |
@@ -44,7 +52,7 @@ If the review confirms no findings, state that outcome and report the checks and
 - **Failure path and impact** — [exposed trust boundary, missing check, invalid state, and effect on assets or users]
 - **Preconditions and confidence** — [relevant privileges, dependencies, assumptions, impact rationale, and confidence]
 - **Defensive verification** — [local synthetic fixture, expected rejection or postcondition, and observed result]
-- **Minimal remediation** — [smallest Solidity 0.8.24+ patch or diff, with imports, configuration, and migration steps if required]
+- **Minimal remediation** — [smallest compatible patch or diff, with compiler and dependency pins, imports and any migration steps]
 - **Residual risk** — [open evidence and remaining limitations]
 
 Repeat this section per confirmed finding.

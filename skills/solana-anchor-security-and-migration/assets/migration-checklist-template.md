@@ -12,9 +12,9 @@
 
 ## Instruction Mapping
 
-| EVM entry point or behavior | Proposed Anchor instruction | Preconditions and principal | State changes and units | Compatibility or client impact |
-| --- | --- | --- | --- | --- |
-| [function or flow] | [instruction] | [authorization and required accounts] | [mutations, settlement, errors or events] | [new account graph, changed behavior, IDL] |
+| EVM behavior | Proposed Anchor instruction | Preconditions and principal | Preserved behavior and units | Design change, benefit and cost | Verification |
+| --- | --- | --- | --- | --- | --- |
+| [function or flow] | [instruction] | [authorization and required accounts] | [state, settlement, errors or events] | [account graph, client or IDL adjustment, tradeoff] | [comparison and evidence] |
 
 ### Client and indexer compatibility
 
@@ -38,13 +38,15 @@ Record any account-wrapper difference separately from its runtime impact. Identi
 
 | Account | Discriminator | Fixed fields | Dynamic maxima and prefixes | Maximum bytes | Funding, realloc, and close policy |
 | --- | --- | --- | --- | --- | --- |
-| [account] | [actual bytes or external layout] | [sum with units] | [per-field upper bound] | [byte formula and total] | [payer, rent calculation, growth cap, zeroing, recipient] |
+| [account] | [actual bytes or external layout] | [sum with units] | [per-field upper bound] | [payload subtotal + discriminator = allocation, checked against source or serialization] | [payer, rent calculation, growth cap, zeroing, recipient] |
 
 ## CPI Dependencies and Settlement
 
-| Caller instruction | Verified CPI program and operation | Ordered accounts and permitted privileges | Signer seeds or signer account | Dynamic account or extension policy | Reload and postcondition |
-| --- | --- | --- | --- | --- | --- |
-| [instruction] | [ID, interface, version] | [per-account signer/writable flags] | [source of authority] | [none or approved schema and extensions] | [observed deltas, fee bounds, rollback behavior] |
+Use separate rows for funding and each settlement direction. Reuse a source citation when several directions share the same refresh and checks.
+
+| Instruction and phase | Verified CPI program and operation | Ordered accounts and privileges | Signer seeds or signer account | Dynamic account or extension policy | Accounts reloaded or reborrowed after CPI | Assertion and source |
+| --- | --- | --- | --- | --- | --- | --- |
+| [instruction, phase] | [ID, interface, version] | [signer/writable flags] | [source of authority] | [approved schema or none] | [names and refresh sites] | [observed change, fee bounds, residual before close, lines] |
 
 ## Anchor Implementation or Security Diff
 

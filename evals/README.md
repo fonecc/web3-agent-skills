@@ -11,6 +11,58 @@ The second command makes 18 model calls. It starts one ephemeral read-only sessi
 
 The runner records a load when a completed command returns a skill entry's frontmatter in the Codex JSONL trace. A mention in a reply alone does not count. It compares the set of observed loads to `expectedSkills`. A missing expected load is a false negative. An extra observed load is a false positive. A failed or incomplete model call is unscored. Any mismatch or unscored case gives the runner a nonzero exit status. The CLI version and requested model are recorded with each run. To retain local tool traces for inspection, point `EVAL_TRACE_DIR` at an existing private directory. Traces can contain local paths and installed skill contents.
 
+## Version 2.1 evaluation
+
+The [v2.1 comparison](v2.1.0/README.md) uses the original 18 cases and a separate [24-case extension](trigger-extended.json). The extension covers six Chinese prompts, four combined Solidity and Foundry tasks, four cross-chain scope decisions, four adjacent tasks, three consumer projects and three peer-catalog cases. The consumer cases start with files and a handoff in the prompt. They are single turns.
+
+For an explicit 429 the trigger runner waits 30 seconds and retries only those unscored turns once, serially. Each retry uses a fresh project and records `retryReason`. With trace capture enabled, the first trace is retained next to the `-retry.jsonl` trace. Other errors remain unscored. Completed mismatches are never retried by the runner.
+
+### Reproduce the extension
+
+Run the following from the checkout root. Only the last three cases add the five pinned third-party entry files. The check measures initial selection. It does not run third-party tools or test the peers' supporting files. The same exact-set rule scores this repository's skills. `peerLoads` records additional entries independently.
+
+```sh
+peers=$(mktemp -d)
+get_entry() {
+  mkdir -p "$peers/$1"
+  curl -fsSL "https://raw.githubusercontent.com/$2/$3/$4" -o "$peers/$1/SKILL.md"
+}
+get_entry eth-to-sol solana-foundation/eth-to-sol-skill 14cdea5eecff9dc45b00b240773c08a922667862 SKILL.md
+get_entry solana-dev solana-foundation/solana-dev-skill 748762f824beb7bad80d383397b2999301b03899 skills/solana-dev/SKILL.md
+for name in develop-secure-contracts setup-solidity-contracts upgrade-solidity-contracts; do
+  get_entry "$name" OpenZeppelin/openzeppelin-skills f82d2d95880076cac83b8d3ee1bfe48defec0aff "skills/$name/SKILL.md"
+done
+node scripts/eval-triggers.mjs --extended "$peers" > trigger-results-extended.json
+```
+
+That command uses this checkout's examples. For a comparison with the same project files as the archived v2.1 extension, use the baseline examples in a temporary directory. The Solidity profile now restricts source discovery to avoid compiling Solidity files shipped by the validation dependency.
+
+```sh
+frozen=$(mktemp -d)
+git archive ec3067b examples skills | tar -x -C "$frozen"
+mkdir "$frozen/scripts" "$frozen/evals"
+cp scripts/eval-triggers.mjs "$frozen/scripts/"
+cp evals/trigger-extended.json "$frozen/evals/"
+node "$frozen/scripts/eval-triggers.mjs" --extended "$peers" > "$frozen/before.json"
+mv "$frozen/skills" "$frozen/baseline-skills"
+cp -R skills "$frozen/skills"
+node "$frozen/scripts/eval-triggers.mjs" --extended "$peers" > "$frozen/after.json"
+```
+
+### Reproduce the reviews and delivery tasks
+
+Use fresh destinations outside the repository. Run the paired command once per round. Keep the targeted probe separate. These commands require authenticated Codex access. Run one suite at a time to limit concurrent requests.
+
+```sh
+runs=$(mktemp -d)
+git archive ec3067b skills | tar -x -C "$runs"
+python3 scripts/paired-reviews.py --probe anchor "$runs/probe"
+python3 scripts/paired-reviews.py "$runs/round-1"
+python3 scripts/eval-delivery.py "$runs/delivery" --baseline-skills "$runs/skills"
+```
+
+The [review rubric](paired/README.md#rubric) applies only to the source-only reviews. Delivery sessions use normal discovery in isolated consumer directories. The three arms share a task and inputs. Omit `--baseline-skills` for six candidate-only calls. The runner saves proposed code without executing it. Review generated files and commands before any local replay. Command traces can contain local paths. The replay in [the report](v2.1.0/README.md) uses reviewed artifacts only.
+
 ## Comparing three Foundry names under default discovery
 
 On 2026-12-13 we renamed `foundry-forge-solidity-test-writing` to `foundry-solidity-test-writing`. Solidity and Anchor kept their names. We verified that the three Foundry variants differed only in directory, frontmatter name and heading. The [18 prompts](trigger-cases.json), guidance, descriptions and exact-set rule stayed fixed. The answer key uses the matching skill identifier.

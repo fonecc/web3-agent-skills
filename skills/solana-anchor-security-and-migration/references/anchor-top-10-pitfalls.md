@@ -2,7 +2,7 @@
 
 The original SolanaAnchorTutorial lessons distinguish explicit accounts, authorization, storage allocation, and CPI from their Solidity analogues. Apply these checklists to the resolved Anchor and runtime versions.
 
-Each secure example is an independent program module for Anchor 0.30.1 or a compatible later release, with the enclosing program's `declare_id!` at crate root. Handler helpers assume the named `Accounts` context has been validated.
+Each secure example is an independent program module for Anchor 0.30.1 or a compatible later release, with the enclosing program's `declare_id!` at crate root. Handler helpers assume the named `Accounts` context has been validated. In section 2, [Anchor 1.0](https://www.anchor-lang.com/docs/updates/release-notes/1-0-0) takes `ctx.accounts.token_program.key()` as the first argument to `CpiContext::new`.
 
 ## 1. Missing Signer or Owner Check
 

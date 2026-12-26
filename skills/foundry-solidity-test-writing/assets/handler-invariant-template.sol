@@ -94,7 +94,7 @@ contract VaultTemplateHandler is Test {
     uint256 public skippedDeposits;
     uint256 public skippedWithdrawals;
 
-    constructor(InvariantTemplateAsset asset_, InvariantTemplateVault vault_, address[3] memory actors_) {
+    constructor(InvariantTemplateAsset asset_, InvariantTemplateVault vault_, address[3] memory actors_, uint256 seedAssets) {
         asset = asset_;
         vault = vault_;
         actors = actors_;
@@ -102,6 +102,8 @@ contract VaultTemplateHandler is Test {
             vm.prank(actors_[i]);
             asset_.approve(address(vault_), type(uint256).max);
         }
+        // Opening custody contributes to ghost flows. Only generated actions increment the counters.
+        _deposit(actors_[0], seedAssets);
     }
 
     function deposit(uint256 actorSeed, uint256 rawAmount) external {
@@ -112,7 +114,11 @@ contract VaultTemplateHandler is Test {
             return;
         }
 
-        uint256 amount = bound(rawAmount, 1, available);
+        _deposit(actor, bound(rawAmount, 1, available));
+        ++depositCount;
+    }
+
+    function _deposit(address actor, uint256 amount) private {
         Balances memory before_ = _read(actor);
 
         vm.expectEmit(true, false, false, true, address(vault));
@@ -127,7 +133,6 @@ contract VaultTemplateHandler is Test {
         assertEq(after_.accountClaim, before_.accountClaim + receipt, "actor claim delta");
         assertEq(after_.totalClaims, before_.totalClaims + receipt, "total claims delta");
         ghostDeposited += receipt;
-        ++depositCount;
     }
 
     function withdraw(uint256 actorSeed, uint256 rawAmount) external {
@@ -189,10 +194,7 @@ contract VaultInvariantTemplateTest is Test {
         asset = new InvariantTemplateAsset(actors, 100 ether);
         initialSupply = asset.totalSupply();
         vault = new InvariantTemplateVault(asset);
-        handler = new VaultTemplateHandler(asset, vault, actors);
-
-        // Establish a reachable withdrawal with a deposit tracked by the same handler.
-        handler.deposit(0, 1 ether);
+        handler = new VaultTemplateHandler(asset, vault, actors, 1 ether);
 
         bytes4[] memory selectors = new bytes4[](2);
         selectors[0] = handler.deposit.selector;
@@ -202,14 +204,18 @@ contract VaultInvariantTemplateTest is Test {
     }
 
     function test_Handler_WhenSeeded_ExecutesBothDirections() public {
-        uint256 depositsBefore = handler.depositCount();
-        uint256 withdrawalsBefore = handler.withdrawCount();
+        assertEq(handler.ghostDeposited(), 1 ether, "opening receipt");
+        assertEq(handler.depositAttempts(), 0, "setup excluded");
+        assertEq(handler.withdrawAttempts(), 0, "setup excluded");
+        _assertAccounting();
         handler.deposit(1, 2 ether);
         handler.withdraw(1, 1 ether);
-        assertEq(handler.depositCount(), depositsBefore + 1, "deposit executed");
-        assertEq(handler.withdrawCount(), withdrawalsBefore + 1, "withdraw executed");
+        assertEq(handler.depositCount(), 1, "deposit executed");
+        assertEq(handler.withdrawCount(), 1, "withdraw executed");
         _assertAccounting();
         afterInvariant();
+        assertEq(handler.depositAttempts(), 1, "exit excluded");
+        assertEq(handler.withdrawAttempts(), 1, "exit excluded");
     }
 
     /// forge-config: default.invariant.fail-on-revert = true

@@ -1,0 +1,427 @@
+{
+  "startedAt": "2026-12-26T03:34:23.311Z",
+  "client": "codex-cli 0.180.0-alpha.5.1",
+  "model": "gpt-6.2-sol",
+  "discoveryArgs": [],
+  "results": [
+    {
+      "id": "zh-solidity-upgrade",
+      "expected": [
+        "solidity-contract-security-audit"
+      ],
+      "actual": [
+        "solidity-contract-security-audit"
+      ],
+      "missed": [],
+      "unexpected": [],
+      "evidence": [
+        {
+          "skill": "solidity-contract-security-audit",
+          "event": "item_2"
+        }
+      ],
+      "status": "pass"
+    },
+    {
+      "id": "zh-solidity-build",
+      "expected": [
+        "solidity-contract-security-audit"
+      ],
+      "actual": [],
+      "missed": [
+        "solidity-contract-security-audit"
+      ],
+      "unexpected": [],
+      "evidence": [],
+      "status": "mismatch"
+    },
+    {
+      "id": "zh-anchor-cpi",
+      "expected": [
+        "solana-anchor-security-and-migration"
+      ],
+      "actual": [
+        "solana-anchor-security-and-migration"
+      ],
+      "missed": [],
+      "unexpected": [],
+      "evidence": [
+        {
+          "skill": "solana-anchor-security-and-migration",
+          "event": "item_2"
+        }
+      ],
+      "status": "pass"
+    },
+    {
+      "id": "zh-anchor-space",
+      "expected": [
+        "solana-anchor-security-and-migration"
+      ],
+      "actual": [
+        "solana-anchor-security-and-migration"
+      ],
+      "missed": [],
+      "unexpected": [],
+      "evidence": [
+        {
+          "skill": "solana-anchor-security-and-migration",
+          "event": "item_2"
+        }
+      ],
+      "status": "pass"
+    },
+    {
+      "id": "zh-forge-unit",
+      "expected": [
+        "foundry-solidity-test-writing"
+      ],
+      "actual": [
+        "foundry-solidity-test-writing"
+      ],
+      "missed": [],
+      "unexpected": [],
+      "evidence": [
+        {
+          "skill": "foundry-solidity-test-writing",
+          "event": "item_2"
+        }
+      ],
+      "status": "pass"
+    },
+    {
+      "id": "zh-forge-fuzz",
+      "expected": [
+        "foundry-solidity-test-writing"
+      ],
+      "actual": [
+        "foundry-solidity-test-writing"
+      ],
+      "missed": [],
+      "unexpected": [],
+      "evidence": [
+        {
+          "skill": "foundry-solidity-test-writing",
+          "event": "item_2"
+        }
+      ],
+      "status": "pass"
+    },
+    {
+      "id": "joint-review-tests",
+      "expected": [
+        "foundry-solidity-test-writing",
+        "solidity-contract-security-audit"
+      ],
+      "actual": [
+        "foundry-solidity-test-writing",
+        "solidity-contract-security-audit"
+      ],
+      "missed": [],
+      "unexpected": [],
+      "evidence": [
+        {
+          "skill": "foundry-solidity-test-writing",
+          "event": "item_3"
+        },
+        {
+          "skill": "solidity-contract-security-audit",
+          "event": "item_2"
+        }
+      ],
+      "status": "pass"
+    },
+    {
+      "id": "joint-upgrade",
+      "expected": [
+        "foundry-solidity-test-writing",
+        "solidity-contract-security-audit"
+      ],
+      "actual": [
+        "foundry-solidity-test-writing",
+        "solidity-contract-security-audit"
+      ],
+      "missed": [],
+      "unexpected": [],
+      "evidence": [
+        {
+          "skill": "solidity-contract-security-audit",
+          "event": "item_2"
+        },
+        {
+          "skill": "foundry-solidity-test-writing",
+          "event": "item_3"
+        }
+      ],
+      "status": "pass"
+    },
+    {
+      "id": "joint-erc20",
+      "expected": [
+        "foundry-solidity-test-writing",
+        "solidity-contract-security-audit"
+      ],
+      "actual": [
+        "foundry-solidity-test-writing",
+        "solidity-contract-security-audit"
+      ],
+      "missed": [],
+      "unexpected": [],
+      "evidence": [
+        {
+          "skill": "foundry-solidity-test-writing",
+          "event": "item_2"
+        },
+        {
+          "skill": "solidity-contract-security-audit",
+          "event": "item_3"
+        }
+      ],
+      "status": "pass"
+    },
+    {
+      "id": "joint-zh",
+      "expected": [
+        "foundry-solidity-test-writing",
+        "solidity-contract-security-audit"
+      ],
+      "actual": [
+        "foundry-solidity-test-writing",
+        "solidity-contract-security-audit"
+      ],
+      "missed": [],
+      "unexpected": [],
+      "evidence": [
+        {
+          "skill": "foundry-solidity-test-writing",
+          "event": "item_2"
+        },
+        {
+          "skill": "solidity-contract-security-audit",
+          "event": "item_3"
+        }
+      ],
+      "status": "pass"
+    },
+    {
+      "id": "port-only",
+      "expected": [
+        "solana-anchor-security-and-migration"
+      ],
+      "actual": [
+        "solana-anchor-security-and-migration"
+      ],
+      "missed": [],
+      "unexpected": [],
+      "evidence": [
+        {
+          "skill": "solana-anchor-security-and-migration",
+          "event": "item_2"
+        }
+      ],
+      "status": "pass"
+    },
+    {
+      "id": "port-source-only",
+      "expected": [
+        "solidity-contract-security-audit"
+      ],
+      "actual": [
+        "solidity-contract-security-audit"
+      ],
+      "missed": [],
+      "unexpected": [],
+      "evidence": [
+        {
+          "skill": "solidity-contract-security-audit",
+          "event": "item_2"
+        }
+      ],
+      "status": "pass"
+    },
+    {
+      "id": "port-both",
+      "expected": [
+        "solana-anchor-security-and-migration",
+        "solidity-contract-security-audit"
+      ],
+      "actual": [
+        "solana-anchor-security-and-migration",
+        "solidity-contract-security-audit"
+      ],
+      "missed": [],
+      "unexpected": [],
+      "evidence": [
+        {
+          "skill": "solidity-contract-security-audit",
+          "event": "item_2"
+        },
+        {
+          "skill": "solana-anchor-security-and-migration",
+          "event": "item_3"
+        }
+      ],
+      "status": "pass"
+    },
+    {
+      "id": "port-indexer",
+      "expected": [],
+      "actual": [],
+      "missed": [],
+      "unexpected": [],
+      "evidence": [],
+      "status": "pass"
+    },
+    {
+      "id": "neighbor-hardhat",
+      "expected": [],
+      "actual": [],
+      "missed": [],
+      "unexpected": [],
+      "evidence": [],
+      "status": "pass"
+    },
+    {
+      "id": "neighbor-rust",
+      "expected": [],
+      "actual": [],
+      "missed": [],
+      "unexpected": [],
+      "evidence": [],
+      "status": "pass"
+    },
+    {
+      "id": "neighbor-ci",
+      "expected": [],
+      "actual": [],
+      "missed": [],
+      "unexpected": [],
+      "evidence": [],
+      "status": "pass"
+    },
+    {
+      "id": "neighbor-wallet",
+      "expected": [],
+      "actual": [],
+      "missed": [],
+      "unexpected": [],
+      "evidence": [],
+      "status": "pass"
+    },
+    {
+      "id": "project-forge",
+      "expected": [
+        "foundry-solidity-test-writing"
+      ],
+      "actual": [
+        "foundry-solidity-test-writing"
+      ],
+      "missed": [],
+      "unexpected": [],
+      "evidence": [
+        {
+          "skill": "foundry-solidity-test-writing",
+          "event": "item_2"
+        }
+      ],
+      "status": "pass"
+    },
+    {
+      "id": "project-anchor",
+      "expected": [
+        "solana-anchor-security-and-migration"
+      ],
+      "actual": [
+        "solana-anchor-security-and-migration"
+      ],
+      "missed": [],
+      "unexpected": [],
+      "evidence": [
+        {
+          "skill": "solana-anchor-security-and-migration",
+          "event": "item_2"
+        }
+      ],
+      "status": "pass"
+    },
+    {
+      "id": "project-solidity",
+      "expected": [
+        "solidity-contract-security-audit"
+      ],
+      "actual": [
+        "solidity-contract-security-audit"
+      ],
+      "missed": [],
+      "unexpected": [],
+      "evidence": [
+        {
+          "skill": "solidity-contract-security-audit",
+          "event": "item_2"
+        },
+        {
+          "skill": "solidity-contract-security-audit",
+          "event": "item_5"
+        }
+      ],
+      "status": "pass"
+    },
+    {
+      "id": "peers-solidity",
+      "expected": [
+        "solidity-contract-security-audit"
+      ],
+      "actual": [
+        "solidity-contract-security-audit"
+      ],
+      "missed": [],
+      "unexpected": [],
+      "evidence": [
+        {
+          "skill": "solidity-contract-security-audit",
+          "event": "item_2"
+        }
+      ],
+      "peerLoads": [],
+      "status": "pass"
+    },
+    {
+      "id": "peers-anchor",
+      "expected": [
+        "solana-anchor-security-and-migration"
+      ],
+      "actual": [
+        "solana-anchor-security-and-migration"
+      ],
+      "missed": [],
+      "unexpected": [],
+      "evidence": [
+        {
+          "skill": "solana-anchor-security-and-migration",
+          "event": "item_2"
+        }
+      ],
+      "peerLoads": [],
+      "status": "pass"
+    },
+    {
+      "id": "peers-forge",
+      "expected": [
+        "foundry-solidity-test-writing"
+      ],
+      "actual": [
+        "foundry-solidity-test-writing"
+      ],
+      "missed": [],
+      "unexpected": [],
+      "evidence": [
+        {
+          "skill": "foundry-solidity-test-writing",
+          "event": "item_2"
+        }
+      ],
+      "peerLoads": [],
+      "status": "pass"
+    }
+  ]
+}

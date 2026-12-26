@@ -61,8 +61,8 @@ cp -R ../web3-agent-skills/skills/. "$destination"/
 
 | Check | Result | What we compared |
 | --- | --- | --- |
-| [Review scores](evals/paired/2026-12-13/renamed/README.md) | **23/36 → 35/36** | Three rounds on the same code, without and with skill guidance. |
-| [Default skill selection](evals/README.md) | **48/54 → 54/54** | Codex CLI matched 48 prompts after the Anchor rename and all 54 after all three renames. |
+| [Review scores](evals/v2.1.0/README.md#source-reviews) | **24/36 → 36/36** | Three rounds on identical code, without and with v2.1 guidance. The v2.0 guided baseline scored 35/36. |
+| [Default skill selection](evals/v2.1.0/README.md#skill-selection) | **54/54 → 54/54** | Both versions matched all 18 original prompts in each of three rounds. The [separate extension](evals/trigger-extended.json) went from 23/24 to 24/24 in a single run per version. |
 | [Withdrawal event regression](examples/foundry-test-demo/README.md) | **Missed → caught** | Both baseline tests passed when the event logged 0 ETH. The hardened test expected 2 ETH and flagged the mismatch. |
 
 <details>
@@ -98,9 +98,9 @@ Routing eligible: 3/3
 
 | Skill | Lint | Est. Always-On | Est. Body | Budget Grade | Recall | FPR |
 | --- | --- | ---: | ---: | :---: | ---: | ---: |
-| foundry-solidity-test-writing | pass | 113 | 6029 | C | 100.0% | 0.0% |
-| solana-anchor-security-and-migration | pass | 131 | 6958 | C | 100.0% | 0.0% |
-| solidity-contract-security-audit | pass | 104 | 6720 | C | 100.0% | 0.0% |
+| foundry-solidity-test-writing | pass | 113 | 6115 | C | 100.0% | 0.0% |
+| solana-anchor-security-and-migration | pass | 131 | 6859 | C | 100.0% | 0.0% |
+| solidity-contract-security-audit | pass | 104 | 6734 | C | 100.0% | 0.0% |
 
 <sub>Benchmarked with [skill-trigger](https://github.com/fonecc/skill-trigger) · Mode: local · 18 cases</sub>
 <!-- skill-trigger:end -->
@@ -134,11 +134,11 @@ When upgrading, update explicit calls and `--skill` arguments to use the new nam
 
 ```mermaid
 flowchart LR
-    M["Metadata · approximately 100 tokens per skill"] -->|Matching task| S["SKILL.md · approximately 300 lines"]
+    M["Metadata · approximately 100 tokens per skill"] -->|Matching task| S["SKILL.md · about 260 lines"]
     S -->|As needed| R["references/ and assets/"]
 ```
 
-Discovery reads the name and description. A matching skill loads its entry point, and the agent opens only references and templates relevant to the task. Focused questions get direct answers. Full reviews use a report or matrix. [Comparison with related skills](docs/skill-comparison.md) · [Agent Skills specification](https://agentskills.io/specification)
+Some clients show only names and paths during discovery. For a compiler-only review, name the skill explicitly, for example “Use solidity-contract-security-audit to check our solc version against the pinned OpenZeppelin imports.” The agent can then read the entry and open references or templates as needed. [Comparison with related skills](docs/skill-comparison.md) · [Agent Skills specification](https://agentskills.io/specification)
 
 ## Try It on Built-in Benchmarks
 
@@ -152,7 +152,7 @@ npx skills add ./
 
 **First demo · catch a wrong event amount**
 
-With Node.js 24, Git and Foundry 1.7.1 installed, run this from the checkout root. All 12 original tests pass. The runner prints successful transitions and skips for each handler selector across 1,024 calls. Change only the logged amount in a temporary copy and both weak tests still pass, while the hardened withdrawal test reports the exact mismatch.
+With Node.js 24, Git and Foundry 1.7.1 installed, run this from the checkout root. The runner executes 12 example tests and 7 tests from the two distributed templates. It changes one behavior at a time in a temporary copy. Both weak tests still pass when the withdrawal event logs zero. The hardened assertion catches the wrong amount. Four more checks cover error arguments, accounting, redemption and successful handler activity.
 
 ```sh
 node examples/foundry-test-demo/event-regression.mjs
@@ -187,13 +187,13 @@ From the checkout root, choose a command. First runs download pinned dependencie
 
 | Example | Command | What you can verify |
 | --- | --- | --- |
-| Solidity · Node.js 24, npm and Foundry | `(cd examples/solidity-audit-demo && npm ci && npm test)` | Seven checks cover allowance fallback, quote bounds, dust rounding, exact deposits, sequential calls and short payouts on withdrawal and swap. |
-| Anchor · stable Rust/Cargo, Anchor CLI 0.31.1, cargo-build-sbf 4.4.0 and Python 3.10+ with venv | `sh examples/anchor-migration-demo/run.sh` | Host serialization, SBF build and IDL checks. Release and refund each reject the wrong signer role and destination, preserve account state and settle on valid retry. |
-| Foundry testing · Foundry | Follow the [two-suite comparison](examples/foundry-test-demo/README.md). | Baseline and hardened suites, including capped withdrawals of all remaining claims after each invariant run. |
+| Solidity · Node.js 24, npm and Foundry | `(cd examples/solidity-audit-demo && npm ci --ignore-scripts && npm test && npm run test:compat)` | Eight Forge tests exercise the vault and a separate ERC-1271 wallet. Check 0.8.24 and 0.9.0 compiler constraints and the actual upgrade comparison pair. |
+| Anchor · stable Rust/Cargo, Anchor CLI 0.31.1, cargo-build-sbf 4.4.0 and Python 3.10+ with venv | `sh examples/anchor-migration-demo/run.sh && sh examples/anchor-migration-demo/check-v1.sh` | Four LiteSVM cases per build cover release, refund, surplus and transaction rollback. The 1.2.2 build uses the 0.31.1 client IDL. |
+| Foundry testing · Foundry | `node examples/foundry-test-demo/event-regression.mjs` | Check [both suites and templates](examples/foundry-test-demo/README.md), five independent changes and a final run on restored fixtures. |
 
 For actual skill selection, see the [Codex routing run and reproduction instructions](evals/README.md).
 
-## Roadmap (v2.1+)
+## Roadmap (v2.2+)
 
 - `token-2022-security` — extension policy, transfer hooks, and CPI account validation.
 - `erc4626-vault-auditor` — first-deposit inflation controls, share rounding, and solvency checks.

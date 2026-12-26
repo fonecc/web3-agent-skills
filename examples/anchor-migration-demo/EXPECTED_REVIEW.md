@@ -25,13 +25,21 @@ To compile the Rust source in an Anchor project, use matching `anchor-lang` and 
 
 Run `sh examples/anchor-migration-demo/run.sh` from the checkout root with stable Rust, Anchor CLI 0.31.1 (check `anchor --version`), cargo-build-sbf 4.4.0 and Python 3.10+ with venv. Check the builder with `cargo build-sbf --version`. To install the tested version, use `cargo install cargo-build-sbf --version 4.4.0 --locked`. [Builder installation](https://github.com/anza-xyz/cargo-build-sbf#installation)
 
-The host test checks the 153-byte encoding. The SBF build uses platform-tools v1.58. Two LiteSVM tests run the compiled program and legacy SPL Token CPIs for release and refund. Each checks funding, recipient balance, vault closure, rent returned to the payer, and the retained settlement marker. A separate fee sponsor keeps transaction fees out of the rent assertion.
+The host test checks the 153-byte encoding. The SBF build uses platform-tools v1.58. Four LiteSVM tests cover release and refund both with and without a surplus. Each starts with a deposit of seven base units. For the surplus cases a separate SPL Token transfer adds two units to the vault while the original claim remains seven. The tests check the full recipient credit of seven or nine, vault closure, rent returned to the payer and the retained settlement marker.
 
-Before each successful settlement, the other principal signs a transaction with the correct destination (`WrongActor`). The correct principal then supplies a same-mint account under their own authority (`WrongDestination`). Both failures must match instruction 0 and the IDL error code. The escrow, vault, both destinations and rent recipient must match their funded snapshots. These checks cover rejection before the token CPI. They leave failures during the transfer or close untested.
+Before each successful settlement, the other principal signs a transaction with the correct destination (`WrongActor`). The correct principal then supplies a same-mint account under their own authority (`WrongDestination`). Both failures must match instruction 0 and the IDL error code. The escrow, source, vault, both destinations and rent recipient must match their funded snapshots. These checks cover rejection before the token CPI.
+
+Each test then submits valid settlement followed by an unaffordable System Program transfer from the fee sponsor. Failure at instruction 1 confirms the settlement instruction completed. All six snapshots must be restored and the sponsor must pay only the reported transaction fee. Retrying settlement alone must succeed. This tests [transaction-level rollback](https://solana.com/docs/core/transactions). Failures inside the transfer or close CPI remain untested.
 
 The runner generates the IDL from the program. The [transaction test](tests/settlement.py) builds instructions using the generated program ID, discriminator, ordered accounts, signer/writable flags and typed arguments. It compares them with the independent ABI fixture before signing. This catches privilege drift even when the payer also acts as the release signer and Solana merges both roles into one message key. Explicitly derived PDAs supply the keys. Automatic IDL seed resolution is disabled in [Anchor.toml](Anchor.toml).
 
 Both paths use a System Program-owned payer. Initialization accepts a signer while settlement requires a system account for the rent recipient. The source establishes that wrapper difference. Compatibility with another payer owner remains unverified.
+
+### Anchor 1.x compatibility
+
+After the baseline run, execute `sh examples/anchor-migration-demo/check-v1.sh`. It builds a separate copy under `target/anchor-v1` with [locked dependencies](anchor-v1.lock), runs the same host test and SBF build, then replays the four transaction scenarios using the 0.31.1 IDL. This checks the existing client's wire format against the new binary. It leaves 1.x IDL generation and TypeScript integration unverified.
+
+The [compatibility script](check-v1.sh) changes the CPI program argument to a program ID as required by [Anchor 1.0](https://www.anchor-lang.com/docs/updates/release-notes/1-0-0). For 1.2.2, `anchor-spl` with default features disabled also requires a Solana dependency family. This fixture selects `solana-v3`. Keep the macro crates aligned with `anchor-lang`. A fresh resolution with `anchor-lang` 1.0.0 and `anchor-syn` 1.2.2 produced code referencing an unavailable `create_account_allow_prefund` helper.
 
 ## Event migration for indexers
 
@@ -40,4 +48,4 @@ Both paths use a System Program-owned payer. Initialization accepts a signer whi
 | `Funded(amount)` | A successful `initialize` creates the escrow and records the observed deposit. The test checks the source debit, vault receipt and stored amount in mint base units. | Decode the initialization and record the escrow identity, mint and funded amount. |
 | `Settled(recipient, amount)` | A successful `settle(release)` binds the destination token authority to the beneficiary or payer. The actual destination credit includes any surplus. The retained flag only records completion. | Decode direction and destination, resolve the token authority, and read the actual transfer amount from the inner CPI or isolated balance delta. Index the owner key as recipient. |
 
-There are no corresponding application events in this program. Consumers that require named log events need a versioned program event and a decoder test. The local fixtures exercise exact settlement of seven units in each direction.
+There are no corresponding application events in this program. Consumers that require named log events need a versioned program event and a decoder test.

@@ -4,15 +4,17 @@ description: Reviews Solidity contracts and recommends minimal security fixes. U
 license: MIT
 metadata:
   author: "0xF1"
-  version: "2.0.0"
+  version: "2.1.0"
   tags: "solidity, evm, cancun, openzeppelin, erc20, permit, dex, flashloan, proxy, security"
 ---
 
 # Solidity Contract Security Audit
 
-Use this skill to review a contract change, draft a guarded implementation, or preserve security properties during a refactor.
-Work from the repository revision and the intended deployment environment.
-Treat tutorials, interfaces, comments, and test names as claims to verify against code and configuration.
+Review or patch Solidity using the repository revision, resolved code and intended deployment environment.
+For upgrades, [verify the comparison pair](references/raw-vs-openzeppelin.md#upgrade-comparison-evidence). Include the candidate in any Upgrades Core CLI recommendation. Use `validate --contract <candidate> --reference <deployed> --requireReference`. Neither reference flag works without `--contract`.
+For compiler questions, check the pinned compiler and [build target](references/cancun-and-evm-rules.md) against the full import graph.
+If the user also requests a Foundry suite, scope both deliverables and use `foundry-solidity-test-writing` when available. Reviewing tests as evidence needs no extra skill.
+Verify comments, interfaces and test names against code and configuration.
 
 ## Execution Workflow
 
@@ -54,10 +56,10 @@ For each material flow, capture the following before reviewing its implementatio
 
 **Exit evidence.** Identify the affected entry points, deployment model, trust boundaries, and unresolved scope.
 
-### 2. Check compiler and Cancun semantics
+### 2. Check compiler compatibility and EVM semantics
 
 - Resolve the actual `solc` version from the build invocation and lock or profile. A pragma range supplies a constraint.
-- For new code, require a pinned Solidity 0.8.24+ compiler that meets the resolved dependencies' pragma floors.
+- Check the [compiler constraints](references/cancun-and-evm-rules.md#compiler-target-and-chain-behavior) of each compilation unit including transitive imports. Preserve compatible pins. A 0.8.x example with `^0.8.24` excludes 0.9.x.
 - Record `evmVersion`, optimizer settings, and IR settings from the artifact-producing profile.
 - Resolve the chain, activation rules, and deployment block or release horizon for each target.
 - Verify `PUSH0` support separately from Cancun features. Check L2 execution rules using that chain's documentation.
@@ -137,7 +139,7 @@ For each material flow, capture the following before reviewing its implementatio
 - Preserve caller-facing behavior unless changing it is required to enforce the invariant. Document any intended ABI, event, or revert change.
 - Use local synthetic fixtures for regression checks, with explicit security assertions and ordinary integration tests.
 - Check rejection of unauthorized inputs, valid boundary values, and cleanup following supported callbacks.
-- Run the affected build and test targets. For upgrades, include layout validation against the deployed version and migration state checks.
+- Run the affected build and test targets. For upgrades, verify [which layouts were compared](references/raw-vs-openzeppelin.md#upgrade-comparison-evidence) and test migrated state. Mark the layout unverified if the deployed reference is missing, mismatched or skipped, even on a green run.
 - Record test commands, the effective compiler and target, results, and any skipped checks.
 - Record build or evidence gaps as unverified and give the exact input needed to resolve them.
 - Close with a release disposition keyed to observed issues and unverified prerequisites.
@@ -149,7 +151,7 @@ For each material flow, capture the following before reviewing its implementatio
 | Token adapter | An accepted token succeeds, a disallowed token or receipt fails, and credited units equal the intended amount. |
 | Signature path | Fresh authorization works, stale or mismatched authorization fails, and the separately approved path still works. |
 | Pool or vault math | Check the last input that rounds to zero and the first payable input where applicable. Verify exact errors, balances, rounding and user limits. |
-| Guard or callback | Valid completion clears temporary state and unexpected callers or out-of-phase callbacks are rejected. |
+| Guard or callback | Exercise two valid calls within one transaction to check cleanup. A new transaction resets transient storage automatically. Check callback rejection separately. |
 | Upgrade | Old state and permissions survive the new implementation; unauthorized upgrade and direct initialization are rejected. |
 | Build-target change | Compile the deployable artifacts and verify that each supported target can execute the affected paths. |
 
@@ -181,7 +183,7 @@ For excluded rows, state the architectural reason when it matters to the release
 
 ## Raw Solidity vs OpenZeppelin v5 Decision Matrix
 
-Use OZ v5 as the baseline for new security-sensitive primitives in this skill.
+Use OZ v5 as a baseline for new primitives where the resolved release supports the project's compiler and EVM target.
 Use raw Solidity for small domain rules with a documented invariant, a narrowly scoped dependency constraint, and boundary coverage.
 For live upgrades, preserve the deployed layout and validate the actual migration before changing dependency majors.
 
@@ -213,6 +215,7 @@ For live upgrades, preserve the deployed layout and validate the actual migratio
 | OZ migration, raw primitives, roles, or namespaces | [Raw Solidity versus OpenZeppelin](references/raw-vs-openzeppelin.md) | Component choice, dependency pin, and any layout exception |
 | Token transfers, allowances, or mixed units | [ERC20 checklist](references/vulnerability-checklists.md#erc20) | Token policy, measured receipt, and allowance behavior |
 | Typed approvals, signed flows, or relayers | [Permit checklist](references/vulnerability-checklists.md#permit-eip-2612) | Domain, expiry, nonce, and separate action authorization |
+| Smart wallets or delegated accounts | [Wallet compatibility](references/vulnerability-checklists.md#wallet-compatibility) | Supported authorization paths, current wallet policy and chain rules |
 | Swaps, quoting, liquidity, or shares | [DEX and AMM checklist](references/vulnerability-checklists.md#dex-and-amm) | Pricing source, slippage bounds, and share rounding |
 | Flashloan initiation, callback, or settlement | [Flashloan checklist](references/vulnerability-checklists.md#flashloan) | Caller and initiator checks, repayment, and coherent views |
 | Proxy initialization, upgrades, or selectors | [Proxy and upgradeable checklist](references/vulnerability-checklists.md#proxy-and-upgradeable) | Deployed layout, initialization, dispatch, and authorization |
@@ -230,24 +233,10 @@ Sort actionable findings by severity and keep gas and code-quality observations 
 
 ### Required for each finding
 
-- **Title.** Use `[Severity] ID — specific failed control`.
-- **Location.** Include precise repository-relative `path/to/Contract.sol:Lx–Ly`, the contract or function, and the reviewed revision.
-- **Scope.** Name affected assets, roles, chains, and versions where established.
-- **Evidence.** Cite the guard, call, or data dependency and describe the concrete invariant it violates.
-- **Failure path.** Summarize the exposed boundary, missing check, resulting invalid state, and user impact at a high level.
-- **Preconditions.** State the privileges, configured dependencies, and token or chain assumptions relevant to that impact.
-- **Defensive verification.** State the expected rejection, postcondition, or conservation property for a synthetic test and record its result.
-- **Minimal remediation.** Supply a valid Solidity 0.8.24+ patch or minimal diff against the reviewed code. Include required imports or configuration changes.
-- **Residual risk.** State what remains unverified and what evidence would close it.
-
-### Evidence quality
-
-- Use a narrow source range for the defective check and add a second location when configuration or inheritance determines reachability.
-- Quote the smallest evidence needed to establish the conclusion. Preserve relevant source identifiers and units.
-- State when an apparent issue is handled elsewhere, with the source location of that control.
-- Tie each recommendation to a specific guard, invariant, or configuration value and name the observable result of fixing it.
-- For a conditional finding, state the condition explicitly. Keep unsupported deployment claims out of the finding title.
-- If a change requires a rollout step, state the order in which maintainers apply the fix and validate the resulting configuration.
+- Use `[Severity] ID — specific failed control`. Cite the reviewed revision, function and narrow `path/to/Contract.sol:Lx–Ly` range. Add the configuration or inherited control that determines reachability.
+- Link the evidence to the invariant, assets, units, roles and user impact. Name prerequisite privileges, chain, versions and integration assumptions. Keep conditional deployment claims out of the title.
+- Record the synthetic test's expected rejection, postcondition or conservation property and observed result. Cite existing controls that resolve apparent issues.
+- Give the smallest compatible patch, imports, rollout order and observable verification. State the evidence still needed for residual risk.
 
 ### Severity and disposition
 

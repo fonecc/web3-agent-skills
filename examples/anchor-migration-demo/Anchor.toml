@@ -1,6 +1,9 @@
 [workspace]
 members = ["."]
 
+[programs.localnet]
+escrow_demo = "7TBa2DF2YyCo7Kgx4EGbPxQj8nU3hfP3mStJFDxh7RXG"
+
 [provider]
 cluster = "localnet"
 wallet = "~/.config/solana/id.json"

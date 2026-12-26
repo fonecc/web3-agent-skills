@@ -5,6 +5,12 @@
     "@openzeppelin/contracts": "5.2.0"
   },
   "scripts": {
-    "test": "forge test --match-contract MiniVaultSwapChecks -vv"
+    "test": "forge test -vv",
+    "test:compat": "node compatibility.mjs"
+  },
+  "devDependencies": {
+    "@openzeppelin/upgrades-core": "1.48.0",
+    "solc-08": "npm:solc@0.8.24",
+    "solc-09": "npm:solc@0.9.0"
   }
 }

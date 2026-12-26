@@ -1,11 +1,11 @@
 """Run three closed-book, source-only comparisons. Supply a new output directory."""
 
 from concurrent.futures import ThreadPoolExecutor
+import argparse
 from hashlib import sha256
 from pathlib import Path
 import json
 import subprocess
-import sys
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -59,13 +59,13 @@ def review(case, enabled, output):
     if proc.returncode:
         raise RuntimeError(f"{name}: codex exited {proc.returncode}: {proc.stderr[-500:]}")
     events = [json.loads(line) for line in proc.stdout.splitlines()]
-    if not any(e["type"] == "turn.completed" for e in events):
+    if not any(e["type"] == "turn.completed" for e in events) or any(e["type"] == "turn.failed" for e in events):
         raise RuntimeError(f"{name}: incomplete turn")
     items = [e["item"] for e in events if "item" in e]
     if any(i["type"] not in {"agent_message", "reasoning"} for i in items):
         raise RuntimeError(f"{name}: unexpected activity {[(i.get('type'), i.get('tool')) for i in items]}")
     messages = [e["item"]["text"] for e in events if e["type"] == "item.completed"
-                and e["item"]["type"] == "agent_message"]
+                and e["item"]["type"] == "agent_message" and e["item"].get("phase") != "commentary"]
     if not messages or not messages[-1].strip():
         raise RuntimeError(f"{name}: missing final response")
     filename = f"{name}-{'with' if enabled else 'without'}.md"
@@ -74,13 +74,21 @@ def review(case, enabled, output):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 2:
-        sys.exit("Usage: python3 scripts/paired-reviews.py NEW_OUTPUT_DIRECTORY")
-    output = Path(sys.argv[1]).resolve()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("output", type=Path)
+    parser.add_argument("--probe", choices=[case[0] for case in CASES],
+                        help="Run ten guided repetitions of a single fixture, scored separately.")
+    args = parser.parse_args()
+    output = args.output.resolve()
     output.mkdir(parents=True, exist_ok=False)
     cli = subprocess.check_output(["codex", "--version"], text=True).strip()
     with ThreadPoolExecutor(max_workers=3) as pool:
-        jobs = [pool.submit(review, case, enabled, output) for case in CASES for enabled in (False, True)]
+        if args.probe:
+            case = next(c for c in CASES if c[0] == args.probe)
+            jobs = [pool.submit(review, (f"{args.probe}-{i:02d}", *case[1:]), True, output)
+                    for i in range(1, 11)]
+        else:
+            jobs = [pool.submit(review, case, enabled, output) for case in CASES for enabled in (False, True)]
         rows = [job.result() for job in jobs]
     (output / "manifest.json").write_text(json.dumps(dict(cli=cli, model=MODEL, reasoning="low",
         instructions=POLICY, runs=rows), indent=2) + "\n")

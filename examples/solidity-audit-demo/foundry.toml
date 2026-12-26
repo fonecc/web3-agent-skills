@@ -1,5 +1,6 @@
 [profile.default]
-src = "."
+# Follow the fixture imports from test/. The validator package also ships legacy Solidity sources.
+src = "test"
 test = "test"
 libs = ["node_modules"]
 solc = "0.8.24"

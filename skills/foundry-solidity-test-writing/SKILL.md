@@ -4,13 +4,14 @@ description: Builds compile-ready Solidity tests with explicit coverage, precise
 license: MIT
 metadata:
   author: "0xF1"
-  version: "2.0.0"
+  version: "2.1.0"
   tags: "foundry, forge, solidity, unit-testing, fuzzing, invariants, fork-testing, coverage"
 ---
 
 # Foundry Solidity Test Writing
 
-Use this skill to write or improve Solidity 0.8.24+ tests for a Foundry project.
+Use this skill to write or improve Solidity tests for a Foundry project.
+If the request also asks for a production Solidity change or audit, scope both deliverables at intake and use `solidity-contract-security-audit` for the contract work when available. Reading a contract to write tests alone stays in this skill.
 Start from the resolved compiler, Foundry profile, `forge-std` version, and production interfaces.
 Treat a passing assertion as evidence only for the property it actually checks.
 
@@ -133,6 +134,7 @@ When moving a test between layers, preserve the behavior covered and the command
 - Define what stays unchanged on rejection and what events are observable on success.
 - Identify the system rules that survive repeated actions, including solvency, conservation, and precisely scoped share-price properties.
 - Establish the production compiler, optimizer, EVM target, and relevant Forge profile.
+- Check the intersection of pragmas across the test, subject and their imports. The examples use `^0.8.24` (below 0.9). Keep an existing 0.8 project pinned. For a 0.9 project, adapt the assertions to the project's syntax and verify that Forge, `forge-std` and the dependency graph compile together. Report conflicts before changing pins or claiming compatibility.
 
 **Exit evidence.** List the state machine, authority boundaries, effects, and the intended invariants.
 
@@ -165,6 +167,7 @@ When moving a test between layers, preserve the behavior covered and the command
 - Use stable labeled actors from `makeAddr`. Fund and approve only the required amounts where the test models an allowance boundary.
 - For a handler, keep a finite set of actors and select among eligible actors using current fixture state.
 - Split valid state-changing actions from exact-revert tests. Reconcile attempts = successes + skips per selector and exclude setup calls from campaign totals.
+- Account for opening custody in the ghost model. Seed it before counting generated actions, or subtract the post-setup counter snapshot from final totals.
 - Record ghost amounts from independently observed flows after successful calls. Keep track of donations, fees, yield, and burns if those actions are in scope.
 - Make the approach to dependency behavior visible. A synthetic exact-transfer token is suitable for simple accounting; fee-bearing or callback cases need their own explicit fixture policy.
 - Keep assertion helpers scoped to the real state and asset deltas. Use a separate mutation-focused assertion if it confirms a distinct property.
@@ -193,11 +196,12 @@ For a transition that can fail late, assert the rollback of the affected balance
 
 - Compile and run `forge test -vvv` using the project's selected local profile and scope.
 - Start with the focused change while iterating, then run the relevant unfiltered local suites.
-- Record the fuzz seed or failing input, runs, and rejections where those settings affect the conclusion.
+- Record the fuzz seed, runs and rejections. On failure, [replay the minimized input or sequence](references/fuzz-and-invariant-patterns.md#replay-a-failure) under the same conditions.
 - Inspect stateful selector metrics, successes, skips and reverts. Exclude setup and end-of-run withdrawals from generated actions. Flag any required selector with no successful transitions.
 - Re-run the stateful campaign with the chosen CI depth, runs, and revert policy.
 - Run `forge coverage --report summary` or the repository coverage command. Use branch details or LCOV where the matrix still has gaps.
 - Check that assertions exercise relevant production code. Coverage produced by inline teaching fixtures applies only to those fixtures.
+- When evaluating test strength, [verify sensitivity](references/fuzz-and-invariant-patterns.md#check-assertion-sensitivity) with a small change to an isolated local fixture. A compile failure supplies no evidence that the assertion worked.
 - Run fork tests only with the named block and available configured RPC. Report which pinned setup was used.
 - Report test failures, skipped coverage, and which assertions are verified.
 
@@ -215,18 +219,11 @@ For a transition that can fail late, assert the rollback of the affected balance
 
 ## Progressive Reference Routing
 
-| When the task touches | Read or copy | Use it to decide |
-| --- | --- | --- |
-| Fuzz ranges, actors, or time boundaries | [Fuzz and invariant patterns](references/fuzz-and-invariant-patterns.md) | Domain construction, actor selection, and boundary coverage |
-| Sequences, ghost variables, or action reachability | [Fuzz and invariant patterns](references/fuzz-and-invariant-patterns.md) | Handler actions, invariant equations, metrics, and configuration |
-| Custom errors, panics, event assertions, or impersonation | [Revert, fork, and cheatcodes](references/revert-fork-and-cheatcodes.md) | Exact payload, event fields, next-call depth, and actor scoping |
-| Historical integration, snapshots, or gas regressions | [Revert, fork, and cheatcodes](references/revert-fork-and-cheatcodes.md) | Pinned data and reproducible measurement settings |
-| New unit, revert, or stateless fuzz test | [Test suite template](assets/test-suite-template.sol) | Complete compile-ready fixture and delta assertion shape |
-| New stateful campaign | [Handler and invariant template](assets/handler-invariant-template.sol) | Eligible actor rotation, exact selector set, and measured ghost flows |
+Read only the relevant sections. Skip templates for isolated assertions or existing-suite reviews.
 
-Load the references relevant to the chosen test layer.
-Use the templates as complete examples that can run on their own with `forge-std`.
-Replace fixture assumptions with the project's observable semantics and rerun tests after adaptation.
+- [Fuzz and invariant patterns](references/fuzz-and-invariant-patterns.md) — choose input domains, time boundaries, actor selection, sequence reachability, ghost accounting and metrics.
+- [Reverts, forks and cheatcodes](references/revert-fork-and-cheatcodes.md) — check error payloads, events, call depth, actors, pinned historical state and repeatable gas measurements.
+- For new suites, adapt the standalone `forge-std` [unit and fuzz fixture](assets/test-suite-template.sol) or [stateful handler](assets/handler-invariant-template.sol) to the project's observable semantics. Rerun after adaptation.
 
 ## Output by scope
 

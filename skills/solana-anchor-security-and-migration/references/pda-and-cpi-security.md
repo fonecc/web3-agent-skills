@@ -29,7 +29,19 @@ Seeds are hashed as byte sequences without a delimiter between seed slices. Fixe
 
 Before a CPI, determine the exact executable identity, expected external ABI, account order, and the least required writable and signer privileges. Pin the single program or bind the selected typed interface to reviewed state. Verify how the target program is upgraded and who governs that change when custody depends on its behavior.
 
-Anchor 0.30.1 and 0.31.1 take a program `AccountInfo` in `CpiContext::new_with_signer`. Inspect the pinned API when porting to another release. Supply one stable slice of seed slices per PDA signer and keep the bump buffer and key bytes alive until the CPI completes.
+Supply one stable slice of seed slices per PDA signer and keep the bump buffer and key bytes alive until the CPI completes.
+
+### Anchor version selection
+
+Resolve `anchor-lang` and `anchor-spl` from the program's Cargo.lock and features. For derive errors inspect the resolved macro crates too. For example, `anchor-syn` 1.2.2 can emit a prefunding helper missing from `anchor-lang` 1.0.0. Check the CLI, generated IDL and client lockfile independently.
+
+| Project | First argument of `CpiContext::new` and `new_with_signer` | Anchor TypeScript client |
+| --- | --- | --- |
+| [0.31.1](https://docs.rs/anchor-lang/0.31.1/anchor_lang/context/struct.CpiContext.html) and 0.30.1 | Program `AccountInfo`, e.g. `ctx.accounts.token_program.to_account_info()` | `@coral-xyz/anchor` |
+| [1.x starting with 1.0.0](https://www.anchor-lang.com/docs/updates/release-notes/1-0-0) | Program ID, e.g. `ctx.accounts.token_program.key()` | `@anchor-lang/core` |
+| Other versions or missing pins | Inspect the resolved constructor signature or mark compatibility unverified | Check package imports against the lockfile |
+
+The example below uses the older signature. On 1.0.0 change only the program argument. Keep individual transfer accounts as account infos. Check the target program identity in both versions. For a port, build each pinned target independently and compare the resulting instruction data and accounts before claiming client compatibility.
 
 ### Example: authorized legacy-token vault transfer
 
@@ -213,6 +225,7 @@ The common token interface covers shared operations and base state. Extension da
 2. Change one relationship. Test a valid signature by the wrong role separately from a correct signer with a same-mint destination owned by the wrong recipient. Keep the fee payer independent when measuring rent.
 3. Assert the failing instruction index and the expected error from the intended program. Resolve custom errors against its [versioned error definitions](https://www.anchor-lang.com/docs/features/errors). Check invocation logs for ambiguous CPI errors. A client encoding failure, missing signature or stale blockhash cannot validate an on-chain role check.
 4. Compare the snapshots after rejection. [Transaction fees can still be charged](https://solana.com/docs/core/transactions). Submit the valid instruction against the same funded state and check settlement and closure. Distinguish rejection before CPI from evidence of rollback after a CPI.
+5. Where the amount can exceed the original claim, repeat with a funded surplus in each direction. To verify transaction rollback, append a deterministic failing instruction after successful settlement in a local VM, check the failure index and unchanged snapshots, then retry settlement alone. Separate this result from failures inside the transfer or close CPI.
 
 ## Sources
 
